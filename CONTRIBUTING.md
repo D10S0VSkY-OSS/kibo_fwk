@@ -98,11 +98,12 @@ se revisa en el PR.
 2. `uv run kibo verify` en verde en local.
 3. Abre el PR con título en formato conventional commit y una descripción que
    explique el cambio y cómo probarlo.
-4. CI ejecuta formato, lint, tipos, contratos, límites, tests y gitleaks.
+4. `scripts/ci.sh` en verde en local (formato, lint, tipos, contratos, límites,
+   seguridad, tests y gitleaks).
 5. Revisión por otra persona; squash merge.
 
 ## Versionado y publicación
 
-Semver. Para publicar, se sube `version` en `pyproject.toml`, se documenta en
-`CHANGELOG.md` y se empuja la etiqueta `vX.Y.Z`: el workflow `publish.yml`
-construye y publica en PyPI. Detalle en [docs/10-releases.md](docs/10-releases.md).
+Semver. Todo el CI/CD es local: se sube `version` en `pyproject.toml`, se
+documenta en `CHANGELOG.md` y `scripts/release.sh` comprueba, etiqueta y publica
+en PyPI. Detalle en [docs/10-releases.md](docs/10-releases.md).

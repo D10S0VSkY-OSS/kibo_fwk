@@ -224,4 +224,4 @@ dev = [
 packages = ["kibo_fwk"]
 
 [tool.hatch.build.targets.sdist]
-exclude = ["examples/**", "docs/**", ".github/**", ".kibo-*-baseline.json", ".jscpd-baseline.json"]
+exclude = ["examples/**", "docs/**", "scripts/**", ".kibo-*-baseline.json", ".jscpd-baseline.json"]

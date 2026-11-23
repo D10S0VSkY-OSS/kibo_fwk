@@ -66,7 +66,7 @@ uv run kibo ratchet         # el umbral de cobertura solo puede subir
 | [07 · Eval y guardrails](docs/07-eval-guardrails.md) | DeepEval, RAGAS, NeMo Guardrails |
 | [08 · Personalización](docs/08-personalizacion.md) | Cómo extender el framework y tabla de ejemplos |
 | [09 · CLI `kibo`](docs/09-cli-kibo.md) | Subcomandos, `verify`, `security`, `ratchet`, `[tool.kibo.limits]` |
-| [10 · Releases](docs/10-releases.md) | Versionado y publicación en PyPI |
+| [10 · CI local y releases](docs/10-releases.md) | `scripts/ci.sh` y publicación en PyPI desde local |
 
 Cómo contribuir: [CONTRIBUTING.md](CONTRIBUTING.md).
 

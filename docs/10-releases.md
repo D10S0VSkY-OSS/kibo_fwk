@@ -1,31 +1,31 @@
-# 10 · Versionado y releases
+# 10 · CI local y releases
 
 `kibo-fwk` sigue [semver](https://semver.org/lang/es/) y se publica en PyPI.
+Todo el CI/CD se ejecuta en local: el repositorio no tiene workflows de GitHub.
+
+## CI local
+
+```bash
+scripts/ci.sh
+```
+
+Ejecuta ruff (formato y lint), ty, import-linter, los límites de
+`[tool.kibo.limits]`, `kibo complexity`, `kibo duplication`, `kibo security`,
+`kibo secrets`, la suite de tests con cobertura mínima y gitleaks sobre todo el
+historial (con Docker). Pásalo antes de cada push.
 
 ## Publicar una versión
 
-1. Sube `version` en `pyproject.toml` y documenta el cambio en `CHANGELOG.md`.
-2. Comprueba en local:
+1. Sube `version` en `pyproject.toml`, documenta el cambio en `CHANGELOG.md` y
+   haz commit en `main`.
+2. Publica:
 
    ```bash
-   uv run kibo verify
-   uv build && uvx twine check dist/*
+   UV_PUBLISH_TOKEN=pypi-... scripts/release.sh
    ```
 
-3. Etiqueta y empuja:
-
-   ```bash
-   git tag -a v0.2.0 -m "v0.2.0" && git push origin v0.2.0
-   ```
-
-El workflow `publish.yml` construye el sdist y la wheel y los publica en PyPI
-con *trusted publishing* (OIDC): no hay ningún token de PyPI en el repositorio.
-Antes de la primera publicación hay que registrar el repositorio como
-*trusted publisher* del proyecto `kibo-fwk` en PyPI (workflow `publish.yml`,
-entorno `pypi`).
-
-## CI
-
-`ci.yml` ejecuta en cada pull request ruff (formato y lint), ty, import-linter,
-los límites de `[tool.kibo.limits]` y la suite de tests con cobertura mínima,
-en Python 3.12 y 3.13, además de gitleaks sobre todo el historial.
+El script comprueba que el árbol está limpio y en `main`, ejecuta
+`scripts/ci.sh`, construye sdist y wheel, los valida con `twine check`, crea y
+empuja la etiqueta `vX.Y.Z` y publica con `uv publish`. El token de PyPI solo
+vive en la variable de entorno de esa ejecución: nunca se guarda en el
+repositorio.
