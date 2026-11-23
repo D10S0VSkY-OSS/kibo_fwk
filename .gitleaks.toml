@@ -6,3 +6,5 @@ useDefault = true
 description = "Claves de ejemplo (no reales) en README, docs y examples"
 regexTarget = "match"
 regexes = ['''sk-(frontend-abc|agui-xyz|demo)\b''']
+# .secrets.baseline solo guarda hashes SHA-1 de valores ya revisados con detect-secrets.
+paths = ['''^\.secrets\.baseline$''']
