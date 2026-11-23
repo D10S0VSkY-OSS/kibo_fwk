@@ -1,0 +1,10 @@
+[
+  "ruff:C901:kibo_fwk/http/application/server_parts/collaborators.py:9fe8559a0506",
+  "ruff:C901:kibo_fwk/kibodev/commands.py:116243101026",
+  "ruff:C901:kibo_fwk/kibodev/commands.py:5e8c2bce323e",
+  "ruff:C901:kibo_fwk/mcp/server.py:ef4a148abe36",
+  "ruff:C901:kibo_fwk/remote/parent_history.py:12e5dd0ef036",
+  "ruff:C901:kibo_fwk/remote/text_extraction.py:1b13ca4146da",
+  "ruff:C901:kibo_fwk/remote/text_extraction.py:8be053451cad",
+  "ruff:C901:kibo_fwk/shared/asgi.py:a7e06f85a4dc"
+]

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>kibo_fwk · Documentación</title>
+<style>
+:root{--fg:#1f2328;--muted:#59636e;--bg:#fff;--line:#d1d9e0;--link:#0969da}
+@media (prefers-color-scheme:dark){:root{--fg:#e6edf3;--muted:#9198a1;--bg:#0d1117;--line:#3d444d;--link:#4493f8}}
+body{margin:0 auto;max-width:860px;padding:32px 24px;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif}
+h1{margin:0 0 4px}p{color:var(--muted)}a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+li{padding:6px 0;border-bottom:1px solid var(--line);list-style:none}ul{padding:0}span{display:block;color:var(--muted);font-size:13px}
+</style></head><body>
+<h1>kibo_fwk</h1>
+<p>Framework Python para exponer agentes de IA por HTTP/REST, A2A, MCP y AG-UI, con servicios FastAPI cerrados por defecto y la CLI de calidad <code>kibo</code>.</p>
+<ul>
+<li><a href="../README.md">README</a><span>Qué es, instalación y quickstart</span></li>
+<li><a href="01-instalacion.md">01 · Instalación</a><span>Extras y primer servicio</span></li>
+<li><a href="02-http-rest.md">02 · HTTP/REST</a><span>/invoke, /stream, /batch, /upload, health, tareas y WebSocket</span></li>
+<li><a href="03-configuracion.md">03 · Configuración y logging</a><span>pydantic-settings, variables KIBO_*</span></li>
+<li><a href="04-protocolos.md">04 · Protocolos</a><span>AG-UI/CopilotKit, A2A, MCP, Uvicorn o Hypercorn</span></li>
+<li><a href="06-extras.md">06 · Extras</a><span>Caché, Langfuse, prompts, Instructor, memoria</span></li>
+<li><a href="07-eval-guardrails.md">07 · Evaluación y guardrails</a><span>DeepEval, RAGAS, NeMo Guardrails</span></li>
+<li><a href="08-personalizacion.md">08 · Personalización</a><span>Puntos de extensión y ejemplos</span></li>
+<li><a href="09-cli-kibo.md">09 · CLI kibo</a><span>verify, security, complexity, duplication, ratchet</span></li>
+<li><a href="10-releases.md">10 · Releases</a><span>Versionado y publicación en PyPI</span></li>
+</ul>
+</body></html>

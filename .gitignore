@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# Entorno
+.venv/
+.env
+.env.*
+!.env.example
+
+# Cachés de herramientas
+.ruff_cache/
+.ty_cache/
+.pytest_cache/
+.import_linter_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.deepeval/
+
+# Configuración local del editor y de agentes
+.vscode/
+.idea/
+.claude/
+.mcp.json
+
+# Node (ejemplos web)
+node_modules/
+
+# SO
+.DS_Store

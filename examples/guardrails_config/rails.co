@@ -1,0 +1,11 @@
+define user express greeting
+  "hello"
+  "hi"
+  "hey"
+
+define bot express greeting
+  "Hello! How can I assist you today?"
+
+define flow greeting
+  user express greeting
+  bot express greeting

@@ -1,0 +1,8 @@
+# Reglas por defecto de gitleaks más las claves de ejemplo de la documentación.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Claves de ejemplo (no reales) en README, docs y examples"
+regexTarget = "match"
+regexes = ['''sk-(frontend-abc|agui-xyz|demo)\b''']

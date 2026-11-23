@@ -1,0 +1,227 @@
+[project]
+name = "kibo-fwk"
+version = "0.1.0"
+description = "Framework-agnostic library for deploying AI agents via HTTP, A2A, and MCP"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "D10S0VSkY-OSS" }]
+keywords = ["ai", "agents", "mcp", "a2a", "ag-ui", "fastapi", "llm"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Framework :: FastAPI",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "fastapi>=0.115.2,<1.0",
+    "httpx==0.28.1",
+    "wsproto==1.3.2",
+    "cryptography==46.0.6",
+    "pydantic>=2.12,<3",
+    "pydantic-settings>=2.12,<3",
+    "python-multipart==0.0.22",
+    "detect-secrets==1.5.0",
+    "tenacity==9.1.4",
+]
+
+[project.optional-dependencies]
+a2a = ["a2a-sdk[http-server]==0.3.25"]
+mcp = ["fastmcp==3.2.0"]
+# Only the official MCP SDK (low-level servers such as GatedFastMCP), without fastmcp.
+mcp-sdk = ["mcp>=1.25"]
+agui = ["ag-ui-protocol==0.1.18"]
+# NOTE: the CopilotKit *Python* SDK (`copilotkit`) is intentionally NOT an extra
+# here. CopilotKit consumes the native AG-UI endpoint via its Node CopilotRuntime
+# + HttpAgent (see examples/copilotkit_ui/), so no Python dependency is needed.
+langfuse = ["langfuse==4.0.6"]
+instructor = ["instructor==1.15.1"]
+memory = ["mem0ai==1.0.10"]
+cache = ["aiocache[redis]==0.12.3"]
+resilience = ["redis==8.1.0"]
+uvicorn = ["uvicorn==0.42.0"]
+hypercorn = ["hypercorn==0.18.0"]
+deepeval = ["deepeval==3.9.5"]
+ragas = ["ragas==0.4.3"]
+eval = ["deepeval==3.9.5", "ragas==0.4.3"]
+guardrails = ["nemoguardrails==0.21.0", "langchain-openai==1.1.12"]
+all = ["a2a-sdk[http-server]==0.3.25", "fastmcp==3.2.0", "mcp>=1.25", "ag-ui-protocol==0.1.18", "langfuse==4.0.6", "instructor==1.15.1", "mem0ai==1.0.10", "aiocache[redis]==0.12.3", "uvicorn==0.42.0", "hypercorn==0.18.0", "deepeval==3.9.5", "ragas==0.4.3", "nemoguardrails==0.21.0", "langchain-openai==1.1.12"]
+examples = [
+    "langgraph==1.1.4",
+    "langchain-openai==1.1.12",
+    "chainlit==2.9.6",
+]
+[project.urls]
+Homepage = "https://github.com/D10S0VSkY-OSS/kibo_fwk"
+Repository = "https://github.com/D10S0VSkY-OSS/kibo_fwk"
+Issues = "https://github.com/D10S0VSkY-OSS/kibo_fwk/issues"
+
+[project.scripts]
+kibo = "kibo_fwk.kibodev.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# ── Ruff ──────────────────────────────────────────────────────────────
+
+[tool.ruff]
+target-version = "py312"
+# Alineado con max_line_length de [tool.kibo.limits].
+line-length = 100
+
+[tool.ruff.lint]
+# F401: imported but unused  — intentional re-exports in __init__.py
+# E402: module-level import not at top — needed for try/except optional deps
+ignore = ["E402"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"examples/*" = ["F841"]
+
+# ── Pytest ─────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+addopts = "-q --cov=kibo_fwk --cov-report=term-missing --cov-fail-under=63"
+filterwarnings = [
+    "ignore::DeprecationWarning:pydantic.*",
+    "ignore::DeprecationWarning:langchain.*",
+    "ignore::DeprecationWarning:nemoguardrails.*",
+]
+
+# ── Ty (type checker) ─────────────────────────────────────────────────────────
+# Exclude tests and example scripts from type checking by default. This is
+# the recommended way to configure file exclusions (see Ty docs).
+# kibo compile runs `uv run ty check`, which reads this config.
+[tool.ty]
+[tool.ty.src]
+exclude = [
+    "tests/**",
+    "examples/**",
+    "kibo_fwk/a2a/**",
+    "kibo_fwk/mcp/**",
+    "kibo_fwk/agui/**",
+    "kibo_fwk/eval/**",
+    "kibo_fwk/guardrails/**",
+    "kibo_fwk/instructor/**",
+    "kibo_fwk/memory/**",
+    "kibo_fwk/cache/**",
+    "kibo_fwk/langfuse/**",
+    "kibo_fwk/observability/**",
+    "kibo_fwk/prompts/**",
+    "kibo_fwk/schemas/**",
+    "kibo_fwk/remote/**",
+    "kibo_fwk/shared/asgi.py",
+]
+
+# ── Contratos de arquitectura (kibo verify · architecture) ──────────────────
+[tool.importlinter]
+root_package = "kibo_fwk"
+
+[[tool.importlinter.contracts]]
+name = "Las capacidades de servicio no dependen de los protocolos de agentes ni del CLI"
+type = "forbidden"
+source_modules = [
+    "kibo_fwk.settings",
+    "kibo_fwk.security",
+    "kibo_fwk.http.service",
+    "kibo_fwk.oauth",
+]
+forbidden_modules = [
+    "kibo_fwk.a2a",
+    "kibo_fwk.mcp",
+    "kibo_fwk.agui",
+    "kibo_fwk.remote",
+    "kibo_fwk.eval",
+    "kibo_fwk.guardrails",
+    "kibo_fwk.memory",
+    "kibo_fwk.cache",
+    "kibo_fwk.prompts",
+    "kibo_fwk.instructor",
+    "kibo_fwk.observability",
+    "kibo_fwk.kibodev",
+]
+
+[[tool.importlinter.contracts]]
+name = "El CLI de desarrollo no importa el framework en tiempo de ejecución"
+type = "forbidden"
+source_modules = ["kibo_fwk.kibodev"]
+forbidden_modules = [
+    "kibo_fwk.http",
+    "kibo_fwk.security",
+    "kibo_fwk.oauth",
+    "kibo_fwk.a2a",
+    "kibo_fwk.mcp",
+    "kibo_fwk.agui",
+]
+
+# ── Límites de carga cognitiva (kibo verify · limits) ───────────────────────
+# Fichero ≤ 300 líneas, función ≤ 50, línea ≤ 100. `debt` es el legado que ya
+# superaba los límites el 2026-09-12: solo puede decrecer.
+# Duplicación de código (`kibo duplication`, paso de `kibo verify`): jscpd falla
+# con clones nuevos; la duplicación heredada vive en .jscpd-baseline.json.
+[tool.kibo.duplication]
+paths = ["kibo_fwk"]
+
+[tool.kibo.security]
+paths = ["kibo_fwk"]
+
+[tool.kibo.complexity]
+paths = ["kibo_fwk"]
+max = 10
+
+[tool.kibo.limits]
+paths = ["kibo_fwk", "tests"]
+debt = [
+    { path = "kibo_fwk/a2a/server.py", since = "2026-09-12" },
+    { path = "kibo_fwk/agui/server.py", since = "2026-09-12" },
+    { path = "kibo_fwk/cache/__init__.py", since = "2026-09-12" },
+    { path = "kibo_fwk/eval/__init__.py", since = "2026-09-12" },
+    { path = "kibo_fwk/guardrails/__init__.py", since = "2026-09-12" },
+    { path = "kibo_fwk/http/__init__.py", since = "2026-09-12" },
+    { path = "kibo_fwk/http/application/client.py", since = "2026-09-12" },
+    { path = "kibo_fwk/http/application/server.py", since = "2026-09-12" },
+    { path = "kibo_fwk/http/application/server_parts/collaborators.py", since = "2026-09-12" },
+    { path = "kibo_fwk/http/application/server_parts/custom_route.py", since = "2026-09-12" },
+    { path = "kibo_fwk/mcp/server.py", since = "2026-09-12" },
+    { path = "kibo_fwk/observability/__init__.py", since = "2026-09-12" },
+    { path = "kibo_fwk/prompts/__init__.py", since = "2026-09-12" },
+    { path = "kibo_fwk/kibodev/commands.py", since = "2026-09-12" },
+    { path = "kibo_fwk/remote/config.py", since = "2026-09-12" },
+    { path = "kibo_fwk/remote/parent_history.py", since = "2026-09-12" },
+    { path = "kibo_fwk/remote/proxy.py", since = "2026-09-12" },
+    { path = "kibo_fwk/remote/text_extraction.py", since = "2026-09-12" },
+    { path = "kibo_fwk/schemas/agent_params.py", since = "2026-09-12" },
+    { path = "kibo_fwk/schemas/streaming.py", since = "2026-09-12" },
+    { path = "kibo_fwk/shared/asgi.py", since = "2026-09-12" },
+    { path = "kibo_fwk/shared/banner.py", since = "2026-09-12" },
+    { path = "kibo_fwk/shared/logger.py", since = "2026-09-12" },
+    { path = "kibo_fwk/shared/middleware.py", since = "2026-09-12" },
+    { path = "kibo_fwk/shared/tls.py", since = "2026-09-12" },
+    { path = "tests/conftest.py", since = "2026-09-12" },
+    { path = "tests/oauth/test_azure.py", since = "2026-09-12" },
+]
+
+[dependency-groups]
+# Incluye los extras que el código tipado importa (ty los resuelve en el venv).
+dev = [
+    "fastmcp==3.2.0",
+    "uvicorn==0.42.0",
+    "pytest==9.0.2",
+    "pytest-asyncio==1.3.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.15.9",
+    "ty==0.0.28",
+    "import-linter==2.3",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["kibo_fwk"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["examples/**", "docs/**", ".github/**", ".kibo-*-baseline.json", ".jscpd-baseline.json"]

@@ -1,0 +1,8 @@
+# Only the package sources matter when this directory is a build context.
+.venv
+.coverage
+**/__pycache__
+tests
+docs
+examples
+.github
