@@ -81,16 +81,29 @@ def internal_key_matches(expected: str | None, presented: str | None) -> bool:
     return bool(want) and bool(got) and hmac.compare_digest(want.encode(), got.encode())
 
 
+def _first_header(connection: HTTPConnection, names: Sequence[str]) -> str | None:
+    return next((connection.headers[n] for n in names if n in connection.headers), None)
+
+
 class InternalKeyResolver:
     """Clave interna en cabecera; comparación en tiempo constante.
     Sin clave configurada responde 503: nunca se degrada a abierto."""
 
-    def __init__(self, expected: Callable[[], str | None], *, service_name: str = "suite") -> None:
+    def __init__(
+        self,
+        expected: Callable[[], str | None],
+        *,
+        service_name: str = "suite",
+        header: str = INTERNAL_KEY_HEADER,
+        also: Sequence[str] = (),
+    ) -> None:
         self._expected = expected
         self._service_name = service_name
+        # `also`: names a service sent before a rename, accepted after `header`.
+        self._headers = (header, *also)
 
     async def resolve(self, connection: HTTPConnection) -> Principal | None:
-        presented = connection.headers.get(INTERNAL_KEY_HEADER)
+        presented = _first_header(connection, self._headers)
         if presented is None:
             return None
         expected = self._expected()
@@ -104,11 +117,21 @@ class InternalKeyResolver:
 class ServiceKeyResolver:
     """Clave de servicio (``servicio:clave``), opcionalmente en nombre de alguien."""
 
-    def __init__(self, keys: Callable[[], Mapping[str, str]]) -> None:
+    def __init__(
+        self,
+        keys: Callable[[], Mapping[str, str]],
+        *,
+        header: str = SERVICE_KEY_HEADER,
+        on_behalf_of_header: str = ON_BEHALF_OF_HEADER,
+        also: Sequence[str] = (),
+        on_behalf_of_also: Sequence[str] = (),
+    ) -> None:
         self._keys = keys
+        self._headers = (header, *also)
+        self._on_behalf_of_headers = (on_behalf_of_header, *on_behalf_of_also)
 
     async def resolve(self, connection: HTTPConnection) -> Principal | None:
-        presented = connection.headers.get(SERVICE_KEY_HEADER)
+        presented = _first_header(connection, self._headers)
         if presented is None:
             return None
         matches = [
@@ -116,7 +139,7 @@ class ServiceKeyResolver:
         ]
         if not matches:
             raise SecurityError(401, "SERVICE_KEY_INVALID", "invalid service key")
-        return Principal.service(matches[0], connection.headers.get(ON_BEHALF_OF_HEADER))
+        return Principal.service(matches[0], _first_header(connection, self._on_behalf_of_headers))
 
 
 class PrincipalResolver:

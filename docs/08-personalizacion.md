@@ -98,6 +98,14 @@ Para un servicio con usuarios y permisos, en vez de `KiboFwkRestApp` usa
 que implemente `Resolver`) y `Security(current_principal, scopes=[...])` en
 cada endpoint. Detalle en [01-instalacion.md](01-instalacion.md).
 
+Los nombres de cabecera son configurables para convivir con clientes que ya
+existían: `InternalKeyResolver(expected, header="X-Mi-Clave", also=("X-Clave-Antigua",))`
+y `ServiceKeyResolver(keys, header=..., on_behalf_of_header=..., also=..., on_behalf_of_also=...)`.
+`header` es el nombre principal; `also` son los nombres anteriores, que se
+siguen aceptando. Igual con la sesión: `CookiePolicy(name=...)` y
+`RedisSessionStore(redis, idle_seconds, prefix=...)` mantienen la cookie y las
+claves de Redis de un despliegue anterior, así nadie pierde la sesión al migrar.
+
 ### 11. Configuración propia
 
 Extiende `KiboSettings` con tus campos y alias explícitos; nada de
