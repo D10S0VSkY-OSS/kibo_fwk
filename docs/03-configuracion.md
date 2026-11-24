@@ -163,6 +163,22 @@ con cargas grandes (imágenes, documentos) sube `KIBO_MAX_UPLOAD_*` y pon
 `KIBO_UPLOAD_B64=false`; para móvil o HTTP/2 usa `server="hypercorn"` y un
 `KIBO_STREAM_TIMEOUT_S` mayor.
 
+## Migrar desde otro prefijo de variables
+
+Un despliegue que ya tenía sus variables con otro prefijo no tiene que
+renombrarlas de golpe. Declara los prefijos heredados, separados por comas y en
+orden de preferencia:
+
+```bash
+KIBO_LEGACY_ENV_PREFIXES=OLD_,LEGACY_
+```
+
+Cada `KIBO_X` se busca primero con su nombre y después como `OLD_X` y
+`LEGACY_X`. Vale para los campos con `env_choices(...)`, para `getenv_compat` y
+para las configuraciones con `env_prefix` (`KIBO_MCP_PORT` cae a
+`OLD_MCP_PORT`). La variable se lee al importar cada módulo de configuración:
+defínela en el entorno del proceso, no en código.
+
 ## Logging
 
 El framework emite logs estructurados en JSON con `package` (siempre
