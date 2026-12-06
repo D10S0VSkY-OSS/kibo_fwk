@@ -25,9 +25,9 @@ Example:
     @app.executor
     class MyAgent(AgentExecutor):
         async def execute(self, context, event_queue):
-            from kibo_fwk.a2a import new_agent_text_message
+            from kibo_fwk.a2a import new_text_message
             msg = context.get_user_input()
-            await event_queue.enqueue_event(new_agent_text_message(f"Hello: {msg}"))
+            await event_queue.enqueue_event(new_text_message(f"Hello: {msg}"))
 
         async def cancel(self, context, event_queue):
             raise NotImplementedError
@@ -39,13 +39,13 @@ from __future__ import annotations
 
 import asyncio
 import os
-from typing import Any, Dict, Optional, Type, TypeVar, Union, cast
+from typing import Any, Dict, Optional, Type, TypeVar, Union
 
 try:
     # --- Re-export all public symbols from a2a-sdk server subpackages ---
     # This ensures kibo_fwk.a2a.server is never more limited than the SDK itself.
     from a2a.server.agent_execution import *  # noqa: F401, F403
-    from a2a.server.apps import *  # noqa: F401, F403
+    from a2a.server.routes import *  # noqa: F401, F403
     from a2a.server.request_handlers import *  # noqa: F401, F403
     from a2a.server.tasks import *  # noqa: F401, F403
     from a2a.server.events import *  # noqa: F401, F403
@@ -54,14 +54,20 @@ try:
 
     # Explicit imports used internally by KiboFwkAgentA2A
     from a2a.server.agent_execution import AgentExecutor
-    from a2a.server.apps import A2AStarletteApplication
     from a2a.server.request_handlers import DefaultRequestHandler
+    from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
     from a2a.server.tasks import (
         BasePushNotificationSender,
         InMemoryPushNotificationConfigStore,
         InMemoryTaskStore,
     )
-    from a2a.types import AgentCapabilities, AgentCard
+    from a2a.types import (
+        AgentCapabilities,
+        AgentCard,
+        AgentInterface,
+        SecurityRequirement,
+        StringList,
+    )
 except ModuleNotFoundError as exc:
     raise ImportError(
         "A2A support requires optional dependencies. "
@@ -69,6 +75,7 @@ except ModuleNotFoundError as exc:
         "(or pip install 'kibo_fwk[a2a]')."
     ) from exc
 
+from starlette.applications import Starlette
 from starlette.middleware import Middleware
 
 from kibo_fwk.a2a.config import A2AServerConfig
@@ -92,7 +99,7 @@ class KiboFwkAgentA2A:
     """A2A protocol server wrapper.
 
     Simplifies the boilerplate of creating AgentCard, TaskStore,
-    RequestHandler, and A2AStarletteApplication.
+    RequestHandler, and the Starlette routes (A2A 1.0, JSON-RPC).
 
     All constructor parameters are grouped into :class:`A2AServerParams`.
 
@@ -208,20 +215,20 @@ class KiboFwkAgentA2A:
 
         # 2b. Capabilities — fold in the streaming / push_notifications flags so
         # the AgentCard advertises them (clients discover them there).
-        capabilities = self._capabilities
-        updates: Dict[str, Any] = {}
+        capabilities = AgentCapabilities()
+        capabilities.CopyFrom(self._capabilities)
         if self._streaming:
-            updates["streaming"] = True
+            capabilities.streaming = True
         if self._push_notifications:
-            updates["push_notifications"] = True
-        if updates:
-            capabilities = capabilities.model_copy(update=updates)
+            capabilities.push_notifications = True
 
         # 3. Base card kwargs
         card_kwargs: Dict[str, Any] = {
             "name": self._name,
             "description": self._description,
-            "url": url,
+            "supported_interfaces": [
+                AgentInterface(url=url, protocol_binding="JSONRPC", protocol_version="1.0")
+            ],
             "version": self._version,
             "skills": self._skills,
             "capabilities": capabilities,
@@ -231,16 +238,22 @@ class KiboFwkAgentA2A:
 
         # 4. Optional fields — filter out None values
         optionals = {
-            "security": self._security,
+            "security_requirements": [
+                SecurityRequirement(
+                    schemes={name: StringList(list=scopes) for name, scopes in entry.items()}
+                )
+                for entry in self._security or []
+            ],
             "security_schemes": self._security_schemes,
         }
-        card_kwargs.update({k: v for k, v in optionals.items() if v is not None})
+        card_kwargs.update({k: v for k, v in optionals.items() if v})
 
         agent_card = AgentCard(**card_kwargs)
 
         handler_kwargs: Dict[str, Any] = {
             "agent_executor": self._executor_cls(),
             "task_store": task_store,
+            "agent_card": agent_card,
         }
         # Push notifications: wire an in-memory config store + sender so clients
         # can register a webhook for long-running tasks.
@@ -254,16 +267,14 @@ class KiboFwkAgentA2A:
 
         request_handler = DefaultRequestHandler(**handler_kwargs)
 
-        starlette_app = A2AStarletteApplication(
-            agent_card=agent_card,
-            http_handler=request_handler,
+        # 5. Public card and JSON-RPC at the root
+        return Starlette(
+            routes=[
+                *create_agent_card_routes(agent_card),
+                *create_jsonrpc_routes(request_handler, "/"),
+            ],
+            middleware=self._middleware,
         )
-
-        # 5. Build kwargs — ternary for conciseness
-        build_kwargs = {"middleware": self._middleware} if self._middleware else {}
-
-        app_obj: Any = cast(Any, starlette_app)
-        return app_obj.build(**build_kwargs)
 
     def run(
         self,
@@ -333,7 +344,7 @@ class KiboFwkAgentA2A:
             print_banner("A2A Agent", host, port, mtls_info=mtls_banner)
 
         self.logger.info("Server ready at %s", url)
-        self.logger.info("Agent Card: %s/.well-known/agent.json", url)
+        self.logger.info("Agent Card: %s/.well-known/agent-card.json", url)
         skill_names = ", ".join(s.name for s in self._skills) if self._skills else "(none)"
         self.logger.info("Skills: %s", skill_names)
 

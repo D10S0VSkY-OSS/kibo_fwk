@@ -415,7 +415,7 @@ _POLL_INTERVAL_S = 0.4
 
 # Non-standard port env var or healthcheck path for specific servers.
 _SPECIAL_CONFIG: dict[str, tuple[str, str | None]] = {
-    "a2a_server_example.py": ("KIBO_A2A_PORT", "/.well-known/agent.json"),
+    "a2a_server_example.py": ("KIBO_A2A_PORT", "/.well-known/agent-card.json"),
     "mcp_server_example.py": ("PORT", None),  # MCP has no HTTP healthcheck
 }
 

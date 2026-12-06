@@ -232,7 +232,7 @@ Configuración de VS Code para el attach:
 
 Descubre en `examples/` los ficheros con `app.run(`, arranca cada uno en el
 puerto 18080 con `OPENAI_API_KEY` de relleno, espera hasta 15 s a que
-responda `/ping` (o el `/.well-known/agent.json` del A2A, o simplemente que el
+responda `/ping` (o el `/.well-known/agent-card.json` del A2A, o simplemente que el
 proceso siga vivo 5 s en MCP) y reporta:
 
 ```bash

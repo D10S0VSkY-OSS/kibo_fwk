@@ -26,9 +26,11 @@ try:
     # Explicit imports used internally by KiboFwkA2AClient
     from a2a.client import (
         ClientConfig,
-        ClientFactory,
-        create_text_message_object,
+        create_client,
     )
+    from a2a.helpers import new_text_message
+    from a2a.types import Role, SendMessageRequest
+    from google.protobuf.json_format import MessageToDict
 except ModuleNotFoundError as exc:
     raise ImportError(
         "A2A support requires optional dependencies. "
@@ -51,7 +53,11 @@ __all__ = ["KiboFwkA2AClient"]
 @runtime_checkable
 class _ClientProto(Protocol):
     def send_message(self, message: Any) -> AsyncIterator[Any]: ...
-    async def aclose(self) -> None: ...
+    async def close(self) -> None: ...
+
+
+def _user_request(text: str) -> SendMessageRequest:
+    return SendMessageRequest(message=new_text_message(text, role=Role.ROLE_USER))
 
 
 # ---------------------------------------------------------------------------
@@ -150,10 +156,7 @@ class KiboFwkA2AClient:
         try:
             self._client = cast(
                 _ClientProto,
-                await ClientFactory.connect(
-                    agent=self._base_url,
-                    client_config=config,
-                ),
+                await create_client(self._base_url, client_config=config),
             )
             # NOTE: The SDK does not expose a public accessor for the resolved
             # AgentCard yet; ``_card`` is an internal attribute.  If the SDK adds
@@ -184,8 +187,8 @@ class KiboFwkA2AClient:
         leaked even if one of the cleanup steps raises.
         """
         try:
-            if self._client is not None and hasattr(self._client, "aclose"):
-                await self._client.aclose()
+            if self._client is not None:
+                await self._client.close()
         finally:
             try:
                 if self._httpx_client is not None:
@@ -202,7 +205,7 @@ class KiboFwkA2AClient:
         :meth:`send_stream` if you need access to intermediate events.
         """
         client = self._require_client()
-        message = create_text_message_object(content=text)
+        message = _user_request(text)
         result = None
         # send_message returns an async generator; iterate directly, do not await
         stream = client.send_message(message)
@@ -210,10 +213,7 @@ class KiboFwkA2AClient:
             result = event
         if result is None:
             raise ValueError(f"A2A server returned an empty event stream for message: {text!r}")
-        model_dump = getattr(result, "model_dump", None)
-        if callable(model_dump):
-            return model_dump(mode="json", exclude_none=True)
-        return result
+        return MessageToDict(result)
 
     async def send_stream(self, text: str) -> AsyncIterator[Any]:
         """Send a text message and yield every event from the stream.
@@ -228,7 +228,7 @@ class KiboFwkA2AClient:
                     print(event)
         """
         client = self._require_client()
-        message = create_text_message_object(content=text)
+        message = _user_request(text)
         # Delegate directly to the SDK async generator
         return client.send_message(message)
 

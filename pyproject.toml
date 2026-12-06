@@ -1,6 +1,6 @@
 [project]
 name = "kibo-fwk"
-version = "0.1.0"
+version = "0.2.0"
 description = "Framework-agnostic library for deploying AI agents via HTTP, A2A, and MCP"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -31,7 +31,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-a2a = ["a2a-sdk[http-server]==0.3.25"]
+a2a = ["a2a-sdk[http-server]==1.3.1"]
 mcp = ["fastmcp>=3.4.10,<4"]
 # Only the official MCP SDK (low-level servers such as GatedFastMCP), without fastmcp.
 mcp-sdk = ["mcp>=1.25"]
@@ -50,11 +50,11 @@ deepeval = ["deepeval==3.9.5"]
 ragas = ["ragas==0.4.4"]
 eval = ["deepeval==3.9.5", "ragas==0.4.4"]
 guardrails = ["nemoguardrails==0.25.0", "langchain-openai==1.1.14"]
-all = ["a2a-sdk[http-server]==0.3.25", "fastmcp>=3.4.10,<4", "mcp>=1.25", "ag-ui-protocol==0.1.18", "langfuse==4.0.6", "instructor==1.15.1", "mem0ai==1.0.10", "aiocache[redis]==0.12.3", "uvicorn==0.42.0", "hypercorn==0.18.0", "deepeval==3.9.5", "ragas==0.4.4", "nemoguardrails==0.25.0", "langchain-openai==1.1.14"]
+all = ["a2a-sdk[http-server]==1.3.1", "fastmcp>=3.4.10,<4", "mcp>=1.25", "ag-ui-protocol==0.1.18", "langfuse==4.0.6", "instructor==1.15.1", "mem0ai==1.0.10", "aiocache[redis]==0.12.3", "uvicorn==0.42.0", "hypercorn==0.18.0", "deepeval==3.9.5", "ragas==0.4.4", "nemoguardrails==0.25.0", "langchain-openai==1.1.14"]
 examples = [
-    "langgraph==1.1.4",
+    "langgraph==1.2.25",
     "langchain-openai==1.1.14",
-    "chainlit==2.10.1",
+    "chainlit==2.12.0",
 ]
 [project.urls]
 Homepage = "https://github.com/D10S0VSkY-OSS/kibo_fwk"
@@ -203,7 +203,6 @@ debt = [
     { path = "kibo_fwk/shared/logger.py", since = "2026-09-12" },
     { path = "kibo_fwk/shared/middleware.py", since = "2026-09-12" },
     { path = "kibo_fwk/shared/tls.py", since = "2026-09-12" },
-    { path = "tests/conftest.py", since = "2026-09-12" },
     { path = "tests/oauth/test_azure.py", since = "2026-09-12" },
 ]
 

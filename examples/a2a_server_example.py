@@ -6,7 +6,7 @@ Run:
     OPENAI_API_KEY=sk-... uv run python examples/a2a_server_example.py
 
 Agent Card:
-    http://localhost:8000/.well-known/agent.json
+    http://localhost:8000/.well-known/agent-card.json
 """
 
 import logging
@@ -71,7 +71,7 @@ def _extract_llm_usage(ai_message) -> LLMUsage:
 @app.executor
 class ChatAgent(AgentExecutor):
     async def execute(self, context, event_queue):
-        from kibo_fwk.a2a import new_agent_text_message
+        from kibo_fwk.a2a import new_text_message
 
         user_input = context.get_user_input()
         result = await graph.ainvoke({"messages": [{"role": "user", "content": user_input}]})
@@ -80,7 +80,7 @@ class ChatAgent(AgentExecutor):
         usage = _extract_llm_usage(last_message)
         app.logger.log(logging.INFO, "LLM response received", extra={"llm_usage": usage})
 
-        await event_queue.enqueue_event(new_agent_text_message(last_message.content))
+        await event_queue.enqueue_event(new_text_message(last_message.content))
 
     async def cancel(self, context, event_queue):
         updater = TaskUpdater(event_queue, context.task_id, context.context_id)

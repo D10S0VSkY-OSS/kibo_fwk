@@ -5,11 +5,12 @@ Re-exports the full a2a-sdk surface so users can always import from
 
 Submodules:
     - ``kibo_fwk.a2a.server``  — server classes (KiboFwkAgentA2A + all SDK server symbols)
+    - ``kibo_fwk.a2a.gateway`` — A2A routes over an application's own tasks
     - ``kibo_fwk.a2a.client``  — client classes (KiboFwkA2AClient + all SDK client symbols)
 
 SDK types and utilities are re-exported here for convenience::
 
-    from kibo_fwk.a2a import AgentCard, AgentSkill, new_agent_text_message
+    from kibo_fwk.a2a import AgentCard, AgentSkill, new_text_message
 """
 
 # Config & schema are always importable (no SDK dependency)
@@ -39,12 +40,15 @@ except ImportError:
 try:
     from a2a.types import *  # noqa: F401, F403
     from a2a.utils import *  # noqa: F401, F403
+    from a2a.helpers import *  # noqa: F401, F403
 
     # Extend __all__ with re-exported SDK symbols
     import a2a.types as _types
     import a2a.utils as _utils
+    import a2a.helpers as _helpers
 
     __all__.extend(getattr(_types, "__all__", []))
     __all__.extend(getattr(_utils, "__all__", []))
+    __all__.extend(getattr(_helpers, "__all__", []))
 except ImportError:
     pass

@@ -120,6 +120,13 @@ endpoints, contratos y clientes son idénticos con ambos.
 
 ## A2A (Agent-to-Agent)
 
+Protocolo A2A 1.0 por JSON-RPC (SDK 1.x). Para exponer tareas que ya guarda tu
+aplicación, usa `kibo_fwk.a2a.gateway.a2a_routes`: implementas `A2AGateway` y la
+autenticación es obligatoria. Si además implementas `stream_message` y
+`subscribe_to_task` (`A2AStreamingGateway`), atiende `SendStreamingMessage` y
+`SubscribeToTask` por SSE; sin ellos los rechaza. Al venir de 0.3: `new_agent_text_message` pasa a
+`new_text_message` y los tipos son protobuf (`TaskState.TASK_STATE_WORKING`).
+
 `KiboFwkAgentA2A` publica un Agent Card y atiende tareas; `KiboFwkA2AClient`
 las envía.
 
@@ -129,7 +136,7 @@ OPENAI_API_KEY=sk-... uv run python examples/a2a_server_example.py   # KIBO_A2A_
 uv run python examples/a2a_client_example.py
 ```
 
-- El card se publica en `http://localhost:8000/.well-known/agent.json`.
+- El card se publica en `http://localhost:8000/.well-known/agent-card.json`.
 - El cliente resuelve `agent_card`; `client.send("...")` devuelve el último
   evento serializado y `client.send_stream("...")` permite consumir todos.
 - Al componerlo con `attach_a2a(a2a, path="/a2a")` el framework fija la URL

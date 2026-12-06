@@ -109,15 +109,15 @@ class ChatExecutor(AgentExecutor):
     async def execute(self, context, event_queue):
         # Stream A's answer over A2A as incremental TaskStatusUpdate events.
         from a2a.server.tasks import TaskUpdater
-        from a2a.types import Part, TaskState, TextPart
+        from a2a.types import Part, TaskState
 
         updater = TaskUpdater(event_queue, context.task_id, context.context_id)
         await updater.submit()
         await updater.start_work()
         async for delta in agent_stream(context.get_user_input(), mcp_repo):
             await updater.update_status(
-                TaskState.working,
-                message=updater.new_agent_message([Part(root=TextPart(text=delta))]),
+                TaskState.TASK_STATE_WORKING,
+                message=updater.new_agent_message([Part(text=delta)]),
             )
         await updater.complete()
 

@@ -304,16 +304,15 @@ def extract_text(payload: Any) -> str:
 def _stream_event_delta(event: Any) -> str:
     """Extract the text delta from an A2A streaming event.
 
-    ``send_stream`` yields ``(Task, TaskStatusUpdateEvent)`` tuples; the
-    incremental text lives in the update's ``status.message.parts[*].text``.
+    ``send_stream`` yields ``StreamResponse`` protos; the incremental text lives
+    in ``status_update.status.message``.
     """
-    update = event[1] if isinstance(event, (tuple, list)) and len(event) > 1 else event
-    status = getattr(update, "status", None)
-    message = getattr(status, "message", None) if status is not None else None
-    if message is None:
+    # lazy: optional dep (kibo_fwk[a2a])
+    from a2a.helpers import get_message_text
+
+    if not event.HasField("status_update"):
         return ""
-    parts = getattr(message, "parts", None) or []
-    return "".join(getattr(getattr(p, "root", p), "text", "") or "" for p in parts)
+    return get_message_text(event.status_update.status.message)
 
 
 async def ask_peer(question: str, *, peer_url: str, api_key: str) -> str:

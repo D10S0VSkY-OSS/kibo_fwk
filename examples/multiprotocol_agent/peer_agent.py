@@ -88,7 +88,7 @@ class PeerExecutor(AgentExecutor):
     async def execute(self, context, event_queue):
         # Stream B's answer over A2A as incremental TaskStatusUpdate events.
         from a2a.server.tasks import TaskUpdater
-        from a2a.types import Part, TaskState, TextPart
+        from a2a.types import Part, TaskState
 
         updater = TaskUpdater(event_queue, context.task_id, context.context_id)
         await updater.submit()
@@ -96,8 +96,8 @@ class PeerExecutor(AgentExecutor):
 
         async def emit(text: str) -> None:
             await updater.update_status(
-                TaskState.working,
-                message=updater.new_agent_message([Part(root=TextPart(text=text))]),
+                TaskState.TASK_STATE_WORKING,
+                message=updater.new_agent_message([Part(text=text)]),
             )
 
         question = context.get_user_input()

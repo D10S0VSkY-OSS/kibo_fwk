@@ -1,8 +1,6 @@
 """Multi-protocol composition: KiboFwkRestApp.attach_agui/attach_a2a/attach_mcp.
 
-The test suite stubs the ``a2a`` SDK (see tests/conftest.py), so A2A is only
-checked at the mount level here; AG-UI (ag-ui-protocol) and MCP (fastmcp) are
-real and fully exercised. End-to-end A2A is covered by the example smoke runs.
+A2A is checked at the mount level here and end to end in ``tests/a2a``.
 """
 
 from __future__ import annotations
@@ -10,6 +8,7 @@ from __future__ import annotations
 import pytest
 from starlette.testclient import TestClient
 
+pytest.importorskip("a2a", reason="extra a2a (a2a-sdk) no instalado")
 pytest.importorskip("ag_ui", reason="extra agui (ag-ui-protocol) no instalado")
 pytest.importorskip("fastmcp", reason="extra mcp (fastmcp) no instalado")
 
