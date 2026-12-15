@@ -1,0 +1,37 @@
+# Publica en PyPI al subir una etiqueta vX.Y.Z. Sin tokens: PyPI confía en este
+# workflow (Trusted Publishing), así que no hay ningún secreto que guardar ni rotar.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: astral-sh/setup-uv@v6
+      - uses: oven-sh/setup-bun@v2
+      - name: La etiqueta coincide con la versión
+        run: test "${GITHUB_REF_NAME#v}" = "$(uv version --short)"
+      - run: scripts/ci.sh
+      - run: uv build && uvx twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist/ }
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist/ }
+      - uses: astral-sh/setup-uv@v6
+      - run: uv publish --trusted-publishing always
