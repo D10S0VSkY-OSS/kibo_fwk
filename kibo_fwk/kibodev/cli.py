@@ -8,6 +8,7 @@ Usage::
                            # architecture → limits → complexity →
                            # duplication → security → tests
     kibo duplication       # jscpd: falla con código duplicado nuevo
+    kibo limits            # tamaño de fichero, función y línea
     kibo complexity        # ruff C901: falla con funciones complejas nuevas
     kibo security          # ruff S + Semgrep + pip-audit: falla con hallazgos nuevos
     kibo secrets           # detect-secrets scan (non-interactive, CI-safe)
@@ -119,6 +120,12 @@ def _cmd_duplication(args: argparse.Namespace, extra: list[str]) -> int:
     return run_duplication(update=args.update_baseline)
 
 
+def _cmd_limits(args: argparse.Namespace, extra: list[str]) -> int:
+    from kibo_fwk.kibodev.limits import run_limits
+
+    return run_limits()
+
+
 def _cmd_findings(args: argparse.Namespace, extra: list[str]) -> int:
     from kibo_fwk.kibodev.findings import run_findings
 
@@ -173,6 +180,7 @@ COMMANDS: tuple[_Command, ...] = (
             ),
         ),
     ),
+    _Command("limits", "Fail on files, functions or lines over the size limits", _cmd_limits),
     _Command(
         "duplication",
         "Fail on new copy-pasted code (jscpd over a baseline)",

@@ -1,8 +1,8 @@
 """Dependencias FastAPI: ``Security(current_principal, scopes=[...])``.
 
 Los scopes son permisos del catálogo (``dashboards:read``); quedan en OpenAPI
-y se comprueban con el ``PermissionChecker`` configurado. ``require_kinds`` acota qué clases de principal
-admite un endpoint (una clave interna no entra en rutas de personas).
+y se comprueban con el ``PermissionChecker`` configurado. ``require_kinds`` acota
+qué clases de principal admite un endpoint (una clave interna no entra en rutas de personas).
 """
 
 from __future__ import annotations

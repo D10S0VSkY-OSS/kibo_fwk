@@ -38,6 +38,7 @@ carpeta como raíz del proyecto, así que funciona desde cualquier subdirectorio
 | `kibo debug [path] [--listen] [--no-wait]` | Arranca bajo debugpy | `uv run --with debugpy python -m debugpy ...` |
 | `kibo duplication [--update-baseline]` | Falla con código copiado nuevo | `bunx jscpd@5.4.3` |
 | `kibo complexity [--update-baseline]` | Falla con funciones complejas nuevas | `uv run ruff check --select C901` |
+| `kibo limits` | Falla si un fichero, función o línea supera `[tool.kibo.limits]` | — |
 | `kibo security [--update-baseline]` | Falla con hallazgos de seguridad nuevos | ruff `S`, `uvx semgrep@1.186.0`, `uvx pip-audit@2.10.1` |
 | `kibo ratchet [--base ref]` | El umbral de cobertura no puede bajar | `git show <ref>:pyproject.toml` |
 | `kibo check-examples [nombres...]` | Arranca cada ejemplo y comprueba `/ping` | `uv run examples/<fichero>` |

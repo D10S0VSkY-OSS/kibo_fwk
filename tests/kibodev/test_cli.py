@@ -52,3 +52,11 @@ def test_command_table_covers_every_documented_subcommand() -> None:
         line.split()[1] for line in cli.__doc__.splitlines() if line.strip().startswith("kibo ")
     }
     assert documented <= {command.name for command in cli.COMMANDS}
+
+
+def test_limits_command_fails_on_a_file_over_the_limit(tmp_path, monkeypatch):
+    (tmp_path / "pyproject.toml").write_text("[tool.kibo.limits]\nmax_file_lines = 2\n")
+    (tmp_path / "big.py").write_text("a = 1\nb = 2\nc = 3\n")
+    monkeypatch.chdir(tmp_path)
+    args = cli._build_parser().parse_args(["limits"])
+    assert args.func(args, []) == 1

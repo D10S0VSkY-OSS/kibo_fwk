@@ -9,7 +9,7 @@ uv run ruff format --check .
 uv run ruff check .
 uv run ty check
 uv run lint-imports
-uv run python -m kibo_fwk.kibodev.limits
+uv run kibo limits
 uv run kibo complexity
 uv run kibo duplication
 uv run kibo security
