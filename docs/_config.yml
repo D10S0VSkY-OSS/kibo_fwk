@@ -2,8 +2,8 @@
 # Vista previa: CONTRIBUTING.md.
 title: kibo_fwk
 description: Framework Python para publicar agentes de IA por REST, AG-UI, A2A y MCP desde un solo servidor.
-url: https://d10s0vsky-oss.github.io
-baseurl: /kibo_fwk
+url: https://docs.kibo-fwk.kiboup.com
+baseurl: ""
 repository: D10S0VSkY-OSS/kibo_fwk
 lang: es
 defaults:
