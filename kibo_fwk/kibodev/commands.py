@@ -103,7 +103,7 @@ def secret_exclude_patterns() -> list[str]:
 
     El baseline y las huellas de jscpd (hexadecimales, no secretos) se excluyen
     siempre; el resto sale de ``[tool.kibo.secrets]
-    exclude_files`` en ``pyproject.toml`` (p. ej. los HTML de Archify, cuyas
+    exclude_files`` en ``pyproject.toml`` (p. ej. los HTML autocontenidos, cuyas
     fuentes en base64 parecen secretos de alta entropía).
     """
     pyproject = Path(_project_root(), "pyproject.toml")

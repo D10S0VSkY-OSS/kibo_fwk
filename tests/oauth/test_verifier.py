@@ -18,7 +18,7 @@ def test_returns_none_without_issuer():
 
 
 def test_builds_verifier_with_jwks_uri_and_issuer():
-    cfg = OAuthConfig(enabled=True, authority="https://portal/example-devportal", audience="app-1")
+    cfg = OAuthConfig(enabled=True, authority="https://portal/example-tenant", audience="app-1")
     sentinel = object()
     fake_module = MagicMock()
     fake_module.JWTVerifier = MagicMock(return_value=sentinel)
@@ -28,7 +28,7 @@ def test_builds_verifier_with_jwks_uri_and_issuer():
 
     assert result is sentinel
     _, kwargs = fake_module.JWTVerifier.call_args
-    assert kwargs["jwks_uri"] == "https://portal/example-devportal/.well-known/jwks.json"
-    assert kwargs["issuer"] == "https://portal/example-devportal"
+    assert kwargs["jwks_uri"] == "https://portal/example-tenant/.well-known/jwks.json"
+    assert kwargs["issuer"] == "https://portal/example-tenant"
     assert kwargs["audience"] == "app-1"
     assert kwargs["algorithm"] == "RS256"

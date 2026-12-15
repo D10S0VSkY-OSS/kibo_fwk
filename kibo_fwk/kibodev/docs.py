@@ -1,7 +1,7 @@
 """``kibo docs``: sirve la documentación de ``docs/`` en local.
 
 Sin dependencias: ``python -m http.server`` sobre ``docs/`` (portada de marca,
-capítulos y diagramas Archify autocontenidos), solo en ``127.0.0.1``.
+capítulos y diagramas autocontenidos), solo en ``127.0.0.1``.
 """
 
 from __future__ import annotations

@@ -334,7 +334,7 @@ uv run kibo start src/app.py    # levantar el servicio
 
 ## `kibo docs`: la documentación en local
 
-Sirve la carpeta `docs/` (portada de marca, capítulos y diagramas Archify) con
+Sirve la carpeta `docs/` (portada de marca, capítulos y diagramas) con
 `python -m http.server`, solo en `127.0.0.1`, sin dependencias ni build:
 
 ```bash

@@ -32,7 +32,7 @@ _DEFAULT_CERTS_DIR = Path.home() / ".kibo_fwkserve" / "certs"
 _CA_VALIDITY_DAYS = 3650
 _CERT_VALIDITY_DAYS = 365
 _RENEW_BEFORE_DAYS = 30
-_KEY_SIZE = 2048
+_KEY_SIZE = 3072
 # Maximum length for the sanitized filename prefix before adding hash and extension.
 # Chosen to comfortably fit under common filesystem 255-byte limits while leaving
 # room for "-<hash>" and ".crt"/".key".

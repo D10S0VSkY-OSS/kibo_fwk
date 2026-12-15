@@ -8,7 +8,7 @@ scoped to a single target application (``audience``) and attaches it as
 This is the OUTBOUND counterpart to the inbound validation in :mod:`kibo_fwk.oauth.azure`.
 It is distinct from :mod:`kibo_fwk.oauth.obo` (on-behalf-of): OBO needs an incoming user
 token and uses the Azure ``jwt-bearer`` grant; this uses plain ``client_credentials`` with
-an explicit ``audience`` against the broker's own token endpoint (e.g. the Kibo DevPortal).
+an explicit ``audience`` against the broker's own token endpoint.
 
 Config comes from env (injected by the platform at deploy time):
   ``KIBO_M2M_TOKEN_URL`` ``KIBO_M2M_CLIENT_ID`` ``KIBO_M2M_CLIENT_SECRET``
@@ -71,9 +71,7 @@ class M2MClient:
 
         Raises ``RuntimeError`` if M2M is unconfigured or the broker rejects the request."""
         if not self._cfg.is_configured():
-            raise RuntimeError(
-                "M2M not configured (missing KIBO_M2M_* — deploy the app from the Kibo DevPortal)"
-            )
+            raise RuntimeError("M2M not configured (set the KIBO_M2M_* variables)")
         cached = self._cache.get(audience)
         if cached and cached[1] - self._skew > time.time():
             return cached[0]

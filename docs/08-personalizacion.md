@@ -1,21 +1,9 @@
-# 08 · Personalización, Chainlit y tabla de ejemplos
+# 08 · Personalización y tabla de ejemplos
 
 El framework fija el envelope HTTP y la seguridad; casi todo lo demás es tuyo:
 la forma de `input` y `output`, rutas adicionales, servidor ASGI, guardrails o
-métricas propias. Este capítulo enumera esos puntos de extensión, muestra la
-UI de Chainlit y cataloga los ejemplos de `examples/`.
-
-## Chainlit como UI de pruebas
-
-```bash
-uv add "kibo-fwk[examples]"
-OPENAI_API_KEY=sk-... uv run python examples/stream_server_example.py   # 1) servidor de streaming
-uv run chainlit run examples/chainlit_example.py                         # 2) UI en http://localhost:8000
-```
-
-`chainlit_example.py` consume el stream SSE de `/agents/run_kibo_agent` y
-pinta los tokens a medida que llegan. Es la forma más rápida de probar un
-agente sin montar un frontend.
+métricas propias. Este capítulo enumera esos puntos de extensión y cataloga
+los ejemplos de `examples/`.
 
 ## Cómo personalizar sin salirte del framework
 
@@ -149,7 +137,6 @@ arranca cada servidor de la tabla y comprueba `/ping`.
 | Eval combinado (DeepEval + RAGAS) | `examples/eval_example.py` | `[eval]` |
 | RAGAS (pytest) | `examples/ragas_example.py` | `[ragas]` |
 | Guardrails NeMo | `examples/guardrails_example.py`, `examples/guardrails_config/` | `[guardrails]` |
-| Chainlit UI | `examples/chainlit_example.py` | `[examples]` |
 
 `kibo check-examples` omite los que exigen infraestructura externa
 (`guardrails_example.py`, `mtls_example.py`, `oauth_server_azure.py`,
@@ -160,7 +147,5 @@ instalado.
 
 - **Un ejemplo no arranca por `ModuleNotFoundError`**: instala el extra de la
   tabla; `check-examples` lo reporta como `SKIP (No module named ...)`.
-- **Chainlit no conecta**: el servidor de streaming debe estar en el puerto
-  8080 antes de abrir la UI.
 - **Los avisos del IDE sobre imports**: extras no instalados en ese entorno;
   no afectan a la ejecución.
