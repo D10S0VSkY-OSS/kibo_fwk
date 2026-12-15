@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Documentación en inglés, español, francés, alemán y portugués.
+- README en inglés; el español pasa a `README.es.md`.
+
 ## 0.2.0
 
 - **Cambio incompatible:** A2A pasa a la versión 1.0 del protocolo.

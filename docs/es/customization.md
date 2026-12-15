@@ -43,7 +43,7 @@ Ambos se admiten. Para clientes y operaciones de red o disco, async.
 
 `@app.upload("name")` recibe imágenes, audio o documentos por
 `multipart/form-data`. Ver `examples/multipart_example.py` y
-[02-http-rest.md](02-http-rest.md).
+[rest.md](rest.md).
 
 ### 7. Servidor ASGI
 
@@ -66,7 +66,7 @@ async def invoke(payload, context):
     ...  # entrada validada, salida saneada
 ```
 
-Reglas Colang propias o configuración desde disco: [07-eval-guardrails.md](07-eval-guardrails.md).
+Reglas Colang propias o configuración desde disco: [evaluation.md](evaluation.md).
 
 ### 9. Métricas propias en eval
 
@@ -84,7 +84,7 @@ Para un servicio con usuarios y permisos, en vez de `KiboFwkRestApp` usa
 `create_service_app` con tus resolutores (`SessionCookieResolver`,
 `BearerResolver`, `InternalKeyResolver`, `ServiceKeyResolver` o uno propio
 que implemente `Resolver`) y `Security(current_principal, scopes=[...])` en
-cada endpoint. Detalle en [01-instalacion.md](01-instalacion.md).
+cada endpoint. Detalle en [install.md](install.md).
 
 Los nombres de cabecera son configurables para convivir con clientes que ya
 existían: `InternalKeyResolver(expected, header="X-Mi-Clave", also=("X-Clave-Antigua",))`
@@ -97,7 +97,7 @@ claves de Redis de un despliegue anterior, así nadie pierde la sesión al migra
 ### 11. Configuración propia
 
 Extiende `KiboSettings` con tus campos y alias explícitos; nada de
-`os.environ` en el código de negocio ([03-configuracion.md](03-configuracion.md)).
+`os.environ` en el código de negocio ([configuration.md](configuration.md)).
 
 ## Tabla de ejemplos
 

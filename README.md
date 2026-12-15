@@ -1,34 +1,40 @@
 # kibo_fwk
 
-Framework Python para construir **servicios gobernados** (FastAPI cerrado por
-defecto, permisos por scope) y exponer agentes de IA por **HTTP/REST**,
-**A2A**, **MCP** y **AG-UI** (CopilotKit). Como extras opcionales trae
-observabilidad con Langfuse, salidas estructuradas con Instructor, memoria
-corta y larga, caché en memoria o Redis, evaluación con DeepEval y RAGAS y
-guardrails con NVIDIA NeMo. Incluye la CLI de calidad `kibo`.
+English · [Español](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/README.es.md)
 
-## Instalación
+Python framework to build **governed services** (FastAPI closed by default, one
+permission per scope) and expose AI agents over **HTTP/REST**, **A2A**, **MCP**
+and **AG-UI** (CopilotKit). Optional extras add observability with Langfuse,
+structured output with Instructor, short and long-term memory, an in-memory or
+Redis cache, evaluation with DeepEval and RAGAS, and guardrails with NVIDIA
+NeMo. It includes the `kibo` quality CLI.
+
+**Documentation:** <https://docs.kibo-fwk.kiboup.com/>, in English, Spanish,
+French, German and Portuguese.
+
+## Install
 
 ```bash
-uv add "kibo-fwk[uvicorn]"        # o: pip install "kibo-fwk[uvicorn]"
+uv add "kibo-fwk[uvicorn]"        # or: pip install "kibo-fwk[uvicorn]"
 ```
 
-Extras disponibles: `[uvicorn]`, `[a2a]`, `[mcp]`, `[mcp-sdk]`, `[agui]`,
+Available extras: `[uvicorn]`, `[a2a]`, `[mcp]`, `[mcp-sdk]`, `[agui]`,
 `[langfuse]`, `[instructor]`, `[memory]`, `[cache]`, `[resilience]`,
 `[hypercorn]`, `[deepeval]`, `[ragas]`, `[eval]`, `[guardrails]`, `[examples]`,
-`[all]`. Detalle en [docs/01-instalacion.md](https://docs.kibo-fwk.kiboup.com/01-instalacion.html).
+`[all]`. See [Installation](https://docs.kibo-fwk.kiboup.com/install.html).
 
-## Quickstart REST
+## REST quickstart
 
 ```python
 from kibo_fwk import KiboFwkRestApp, HttpServerParams
 
+# Without api_keys, the server answers anyone.
 app = KiboFwkRestApp(HttpServerParams(api_keys={"sk-frontend-abc": "web-app"}))
 
 
 @app.entrypoint
 async def invoke(payload: dict, context) -> dict:
-    return {"response": f"Hola, {payload.get('prompt', '')}", "client": context.client_id}
+    return {"response": f"Hello, {payload.get('prompt', '')}", "client": context.client_id}
 
 
 if __name__ == "__main__":
@@ -37,41 +43,38 @@ if __name__ == "__main__":
 
 ```bash
 curl -X POST http://127.0.0.1:8080/invoke -H "X-Kibo-Api-Key: sk-frontend-abc" \
-     -H "Content-Type: application/json" -d '{"input": {"prompt": "mundo"}}'
+     -H "Content-Type: application/json" -d '{"input": {"prompt": "world"}}'
 ```
 
-## Calidad: `kibo verify`
+## Quality: `kibo verify`
 
-Un solo comando ejecuta la tubería completa antes de cada commit y en CI:
+One command runs the whole pipeline before every commit and in CI:
 `secrets → format → type-check → lint-fix → architecture → limits → complexity →
-duplication → security → tests`. Los pasos de duplicación, seguridad y
-complejidad funcionan como trinquete sobre una línea base: la deuda heredada no
-falla, lo nuevo sí.
+duplication → security → tests`. Duplication, security and complexity compare
+against a baseline: inherited debt does not fail, new debt does.
 
 ```bash
-uv run kibo verify          # tubería completa, se detiene en el primer fallo
-uv run kibo security        # ruff S (bandit), Semgrep y pip-audit
-uv run kibo ratchet         # el umbral de cobertura solo puede subir
+uv run kibo verify          # the whole pipeline, stops at the first failure
+uv run kibo security        # ruff S (bandit), Semgrep and pip-audit
+uv run kibo ratchet         # the coverage threshold can only go up
 ```
 
-## Documentación
+## Documentation
 
-En <https://docs.kibo-fwk.kiboup.com/>.
-
-| Capítulo | Contenido |
+| Chapter | Contents |
 |---|---|
-| [01 · Instalación](https://docs.kibo-fwk.kiboup.com/01-instalacion.html) | Extras y tu primer servicio gobernado en 10 minutos |
-| [02 · HTTP/REST](https://docs.kibo-fwk.kiboup.com/02-http-rest.html) | Contrato `/invoke`, `/stream`, `/batch`, `/upload`, health, tareas, WebSocket |
-| [03 · Configuración](https://docs.kibo-fwk.kiboup.com/03-configuracion.html) | pydantic-settings, `.env`, variables `KIBO_*`, logging |
-| [04 · Protocolos](https://docs.kibo-fwk.kiboup.com/04-protocolos.html) | AG-UI/CopilotKit, multi-protocolo, Uvicorn vs Hypercorn, A2A, MCP |
-| [06 · Extras](https://docs.kibo-fwk.kiboup.com/06-extras.html) | Caché, Langfuse, prompts, Instructor, memoria |
-| [07 · Eval y guardrails](https://docs.kibo-fwk.kiboup.com/07-eval-guardrails.html) | DeepEval, RAGAS, NeMo Guardrails |
-| [08 · Personalización](https://docs.kibo-fwk.kiboup.com/08-personalizacion.html) | Cómo extender el framework y tabla de ejemplos |
-| [09 · CLI `kibo`](https://docs.kibo-fwk.kiboup.com/09-cli-kibo.html) | Subcomandos, `verify`, `security`, `ratchet`, `[tool.kibo.limits]` |
-| [10 · CI local y releases](https://docs.kibo-fwk.kiboup.com/10-releases.html) | `scripts/ci.sh` y publicación en PyPI |
+| [Installation](https://docs.kibo-fwk.kiboup.com/install.html) | Extras and your first governed service in 10 minutes |
+| [HTTP/REST](https://docs.kibo-fwk.kiboup.com/rest.html) | `/invoke`, `/stream`, `/batch`, `/upload`, health, tasks, WebSocket |
+| [Configuration](https://docs.kibo-fwk.kiboup.com/configuration.html) | pydantic-settings, `.env`, `KIBO_*` variables, logging |
+| [Protocols](https://docs.kibo-fwk.kiboup.com/protocols.html) | AG-UI/CopilotKit, several protocols at once, Uvicorn or Hypercorn, A2A, MCP |
+| [Extras](https://docs.kibo-fwk.kiboup.com/extras.html) | Cache, Langfuse, prompts, Instructor, memory |
+| [Evaluation and guardrails](https://docs.kibo-fwk.kiboup.com/evaluation.html) | DeepEval, RAGAS, NeMo Guardrails |
+| [Customization](https://docs.kibo-fwk.kiboup.com/customization.html) | How to extend the framework, and the table of examples |
+| [`kibo` CLI](https://docs.kibo-fwk.kiboup.com/cli.html) | Commands, `verify`, `security`, `ratchet`, `[tool.kibo.limits]` |
+| [CI and releases](https://docs.kibo-fwk.kiboup.com/releases.html) | `scripts/ci.sh` and publishing to PyPI |
 
-Cómo contribuir: [CONTRIBUTING.md](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/CONTRIBUTING.md).
+How to contribute: [CONTRIBUTING.md](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/CONTRIBUTING.md).
 
-## Licencia
+## License
 
 [MIT](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/LICENSE).

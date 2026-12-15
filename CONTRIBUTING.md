@@ -2,7 +2,7 @@
 
 Este documento resume cómo se trabaja en el repositorio: ramas, commits, la
 tubería de calidad y cómo se versiona y publica. El detalle de releases está en
-[docs/10-releases.md](docs/10-releases.md).
+[docs/es/releases.md](docs/es/releases.md).
 
 ## Flujo trunk-based
 
@@ -106,11 +106,13 @@ se revisa en el PR.
 
 Semver. Todo el CI/CD es local: se sube `version` en `pyproject.toml`, se
 documenta en `CHANGELOG.md` y `scripts/release.sh` comprueba, etiqueta y publica
-en PyPI. Detalle en [docs/10-releases.md](docs/10-releases.md).
+en PyPI. Detalle en [docs/es/releases.md](docs/es/releases.md).
 
 ## Documentación
 
-`docs/` es el sitio que publica GitHub Pages. Para verlo como quedará:
+`docs/` es el sitio que publica GitHub Pages: inglés en la raíz y `es`, `fr`, `de` y
+`pt` en sus carpetas, con los mismos nombres de fichero. Si cambias un capítulo,
+cámbialo en los cinco idiomas. Para verlo como quedará:
 
 ```bash
 docker run --rm -v "$PWD:/github/workspace" -e GITHUB_WORKSPACE=/github/workspace \

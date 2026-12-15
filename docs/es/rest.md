@@ -110,7 +110,7 @@ data: {}
 ```
 
 El número de entradas y la concurrencia se limitan con `batch_inputs_limit` y
-`batch_max_concurrency` (ver [03-configuracion.md](03-configuracion.md)).
+`batch_max_concurrency` (ver [configuration.md](configuration.md)).
 
 ### 5) `POST /upload/{name}` (multipart)
 

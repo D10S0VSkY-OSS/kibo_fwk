@@ -1,17 +1,17 @@
-<!DOCTYPE html>
-<html lang="es">
+{% assign t = site.data[page.lang] %}<!DOCTYPE html>
+<html lang="{{ page.lang }}">
 <head>{% include head.html %}</head>
 <body class="doc">
 {% include header.html %}
 <div class="shell">
   <details class="menu" open>
-    <summary>Contenido</summary>
-    <nav aria-label="Documentación">
-      {% for group in site.data.nav %}
-      <p class="label">{{ group.title }}</p>
+    <summary>{{ t.contents }}</summary>
+    <nav aria-label="{{ t.documentation }}">
+      {% for group in t.nav %}
+      <p class="label">{{ group[0] }}</p>
       <ul>
-        {% for item in group.pages %}
-        <li><a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+        {% for item in group[1] %}
+        {% assign url = page.prefix | append: item[0] | append: ".html" %}<li><a href="{{ url }}"{% if page.url == url %} aria-current="page"{% endif %}>{{ item[1] }}</a></li>
         {% endfor %}
       </ul>
       {% endfor %}
@@ -19,12 +19,12 @@
   </details>
   <main id="main" class="prose">
     {{ content }}
-    <p class="edit"><a href="https://github.com/{{ site.repository }}/edit/main/docs/{{ page.path }}">Editar esta página</a></p>
+    <p class="edit"><a href="https://github.com/{{ site.repository }}/edit/main/docs/{{ page.path }}">{{ t.edit }}</a></p>
   </main>
 </div>
 {% include footer.html %}
 <script>
-// El menú se pliega en pantallas pequeñas; sin este script queda abierto.
+// The menu folds on small screens; without this script it just stays open.
 if (matchMedia("(max-width: 900px)").matches) document.querySelector(".menu").open = false;
 </script>
 </body>

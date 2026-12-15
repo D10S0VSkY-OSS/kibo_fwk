@@ -1,13 +1,16 @@
-# GitHub Pages publica esta carpeta. Cada .md es una página; el menú está en _data/nav.yml.
-# Vista previa: CONTRIBUTING.md.
+# GitHub Pages builds this folder. English lives at the root; es, fr, de and pt in their folders.
+# Every chapter has the same file name in all five; shared texts are in _data/<lang>.json.
+# Preview: CONTRIBUTING.md.
 title: kibo_fwk
-description: Framework Python para publicar agentes de IA por REST, AG-UI, A2A y MCP desde un solo servidor.
 url: https://docs.kibo-fwk.kiboup.com
 baseurl: ""
 repository: D10S0VSkY-OSS/kibo_fwk
-lang: es
+languages: [en, es, fr, de, pt]
 defaults:
-  - scope: {path: ""}
-    values: {layout: doc}
+  - {scope: {path: ""}, values: {layout: doc, lang: en, prefix: "/"}}
+  - {scope: {path: es}, values: {lang: es, prefix: /es/}}
+  - {scope: {path: fr}, values: {lang: fr, prefix: /fr/}}
+  - {scope: {path: de}, values: {lang: de, prefix: /de/}}
+  - {scope: {path: pt}, values: {lang: pt, prefix: /pt/}}
 kramdown:
   toc_levels: 2..2

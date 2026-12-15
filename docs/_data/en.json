@@ -1,0 +1,171 @@
+{
+  "name": "English",
+  "skip": "Skip to content",
+  "main": "Main",
+  "install": "Install",
+  "protocols": "Protocols",
+  "contents": "Contents",
+  "documentation": "Documentation",
+  "edit": "Edit this page",
+  "language": "Language",
+  "license": "Open source under the <a href=\"https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/LICENSE\">MIT License</a>. Created and maintained by Diego Hernan La Falce.",
+  "title": "kibo_fwk: one agent, four protocols",
+  "description": "Python framework to publish AI agents over REST, AG-UI, A2A and MCP from a single server.",
+  "nav": [
+    [
+      "Start",
+      [
+        [
+          "install",
+          "Installation"
+        ],
+        [
+          "configuration",
+          "Configuration"
+        ]
+      ]
+    ],
+    [
+      "Build",
+      [
+        [
+          "rest",
+          "HTTP and REST"
+        ],
+        [
+          "protocols",
+          "AG-UI, A2A and MCP"
+        ],
+        [
+          "extras",
+          "Extras"
+        ],
+        [
+          "customization",
+          "Customization"
+        ]
+      ]
+    ],
+    [
+      "Secure",
+      [
+        [
+          "evaluation",
+          "Evaluation and guardrails"
+        ],
+        [
+          "cli",
+          "kibo CLI"
+        ],
+        [
+          "releases",
+          "CI and releases"
+        ]
+      ]
+    ]
+  ],
+  "h1": "One agent. Four doors.",
+  "lead": "Write the function once and publish it over REST, AG-UI, A2A and MCP from a single server, with the same keys for all of them.",
+  "start": "Get started",
+  "first": "First service",
+  "stack": "How a request gets in",
+  "protocol": "Protocol",
+  "doors": [
+    [
+      "rest",
+      "REST",
+      "POST /invoke",
+      "web and scripts"
+    ],
+    [
+      "agui",
+      "AG-UI",
+      "SSE events",
+      "chat interfaces"
+    ],
+    [
+      "a2a",
+      "A2A",
+      "Agent Card",
+      "other agents"
+    ],
+    [
+      "mcp",
+      "MCP",
+      "tools",
+      "IDEs and assistants"
+    ]
+  ],
+  "core": [
+    [
+      "access",
+      "API key or JWT"
+    ],
+    [
+      "permissions",
+      "one scope per route"
+    ],
+    [
+      "context",
+      "who is calling"
+    ],
+    [
+      "your function",
+      "your code"
+    ]
+  ],
+  "what": "What it includes",
+  "what_h": "What surrounds your agent, already solved.",
+  "cells": [
+    [
+      "Closed by default",
+      "Services created with <code>create_service_app</code> refuse every route you do not declare public, and your test can check the list."
+    ],
+    [
+      "Identity",
+      "API keys, JWT and OAuth. The function receives who is calling, not a header to parse."
+    ],
+    [
+      "Streaming",
+      "Responses over SSE and WebSocket, batches, file uploads and long tasks you can follow."
+    ],
+    [
+      "Memory and cache",
+      "Short conversations, long-term memories and a cache in memory or Redis. You install only the extra you use."
+    ],
+    [
+      "Typed output",
+      "The model answers with your Pydantic classes, or with a JSON Schema."
+    ],
+    [
+      "Evaluation and limits",
+      "Measure answers in your tests and set rules for what goes in and what comes out."
+    ]
+  ],
+  "start_h": "From an empty file to an API with a lock.",
+  "comment": "Without api_keys, the server answers anyone.",
+  "hello": "Hello",
+  "targets": [
+    "Invoke, stream, batches and files",
+    "Chat with typed events",
+    "From agent to agent",
+    "Tools for IDEs and assistants"
+  ],
+  "verify": "kibo CLI",
+  "verify_h": "One command before every commit.",
+  "verify_p": "<code>kibo verify</code> stops at the first failure. For duplication, security and complexity, the debt you already had does not block you; new debt does.",
+  "gates": [
+    "secrets",
+    "format",
+    "types",
+    "lint",
+    "layers",
+    "size",
+    "complexity",
+    "duplication",
+    "security",
+    "tests"
+  ],
+  "gates_more": "How to configure each step",
+  "docs_h": "Read only what you need."
+}

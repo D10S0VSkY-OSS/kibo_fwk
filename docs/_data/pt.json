@@ -1,0 +1,171 @@
+{
+  "name": "Português",
+  "skip": "Ir para o conteúdo",
+  "main": "Principal",
+  "install": "Instalar",
+  "protocols": "Protocolos",
+  "contents": "Conteúdo",
+  "documentation": "Documentação",
+  "edit": "Editar esta página",
+  "language": "Idioma",
+  "license": "Código aberto sob a <a href=\"https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/LICENSE\">licença MIT</a>. Criado e mantido por Diego Hernan La Falce.",
+  "title": "kibo_fwk: um agente, quatro protocolos",
+  "description": "Framework Python para publicar agentes de IA por REST, AG-UI, A2A e MCP em um único servidor.",
+  "nav": [
+    [
+      "Começar",
+      [
+        [
+          "install",
+          "Instalação"
+        ],
+        [
+          "configuration",
+          "Configuração"
+        ]
+      ]
+    ],
+    [
+      "Construir",
+      [
+        [
+          "rest",
+          "HTTP e REST"
+        ],
+        [
+          "protocols",
+          "AG-UI, A2A e MCP"
+        ],
+        [
+          "extras",
+          "Extras"
+        ],
+        [
+          "customization",
+          "Personalização"
+        ]
+      ]
+    ],
+    [
+      "Proteger",
+      [
+        [
+          "evaluation",
+          "Avaliação e guardrails"
+        ],
+        [
+          "cli",
+          "CLI kibo"
+        ],
+        [
+          "releases",
+          "CI e releases"
+        ]
+      ]
+    ]
+  ],
+  "h1": "Um agente. Quatro portas.",
+  "lead": "Escreva a função uma vez e publique por REST, AG-UI, A2A e MCP em um único servidor, com as mesmas chaves para todos.",
+  "start": "Começar",
+  "first": "Primeiro serviço",
+  "stack": "Por onde entra uma requisição",
+  "protocol": "Protocolo",
+  "doors": [
+    [
+      "rest",
+      "REST",
+      "POST /invoke",
+      "web e scripts"
+    ],
+    [
+      "agui",
+      "AG-UI",
+      "eventos SSE",
+      "interfaces de chat"
+    ],
+    [
+      "a2a",
+      "A2A",
+      "Agent Card",
+      "outros agentes"
+    ],
+    [
+      "mcp",
+      "MCP",
+      "ferramentas",
+      "IDEs e assistentes"
+    ]
+  ],
+  "core": [
+    [
+      "acesso",
+      "API key ou JWT"
+    ],
+    [
+      "permissões",
+      "um scope por rota"
+    ],
+    [
+      "contexto",
+      "quem chama"
+    ],
+    [
+      "sua função",
+      "seu código"
+    ]
+  ],
+  "what": "O que inclui",
+  "what_h": "Tudo em volta do seu agente, já resolvido.",
+  "cells": [
+    [
+      "Fechado por padrão",
+      "Os serviços criados com <code>create_service_app</code> recusam toda rota que você não declarar pública, e seu teste pode conferir a lista."
+    ],
+    [
+      "Identidade",
+      "API keys, JWT e OAuth. A função recebe quem está chamando, não um cabeçalho para interpretar."
+    ],
+    [
+      "Streaming",
+      "Respostas por SSE e WebSocket, lotes, upload de arquivos e tarefas longas com acompanhamento."
+    ],
+    [
+      "Memória e cache",
+      "Conversas curtas, memórias de longo prazo e cache em memória ou Redis. Você instala só o extra que usar."
+    ],
+    [
+      "Saídas tipadas",
+      "O modelo responde com suas classes Pydantic ou a partir de um JSON Schema."
+    ],
+    [
+      "Avaliação e limites",
+      "Meça as respostas nos seus testes e defina regras para o que entra e o que sai."
+    ]
+  ],
+  "start_h": "Do arquivo vazio a uma API com chave.",
+  "comment": "Sem api_keys, o servidor responde a qualquer um.",
+  "hello": "Olá",
+  "targets": [
+    "Invocar, transmitir, lotes e arquivos",
+    "Chat com eventos tipados",
+    "De agente para agente",
+    "Ferramentas para IDEs e assistentes"
+  ],
+  "verify": "CLI kibo",
+  "verify_h": "Um comando antes de cada commit.",
+  "verify_p": "<code>kibo verify</code> para na primeira falha. Em duplicação, segurança e complexidade, a dívida que você já tinha não bloqueia; a nova, sim.",
+  "gates": [
+    "segredos",
+    "formato",
+    "tipos",
+    "lint",
+    "camadas",
+    "tamanho",
+    "complexidade",
+    "duplicação",
+    "segurança",
+    "testes"
+  ],
+  "gates_more": "Como configurar cada etapa",
+  "docs_h": "Leia só o que você precisa."
+}

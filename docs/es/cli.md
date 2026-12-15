@@ -32,7 +32,7 @@ carpeta como raíz del proyecto, así que funciona desde cualquier subdirectorio
 | `kibo test` | Tests | `uv run pytest tests/` |
 | `kibo format` | Formatea | `uv run ruff format .` |
 | `kibo secrets [--audit]` | Detecta secretos | `uv run detect-secrets scan` (+ `audit`) |
-| `kibo verify [--unsafe-fixes]` | Tubería de calidad de 8 pasos | todos los anteriores y más |
+| `kibo verify [--unsafe-fixes]` | Tubería de calidad de 10 pasos | todos los anteriores y más |
 | `kibo compile` | Comprueba tipos | `uv run ty check` |
 | `kibo start [path]` | Arranca un servidor | `uv run <path>` (`main.py` por defecto) |
 | `kibo debug [path] [--listen] [--no-wait]` | Arranca bajo debugpy | `uv run --with debugpy python -m debugpy ...` |

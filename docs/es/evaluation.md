@@ -162,8 +162,8 @@ uv add "kibo-fwk[guardrails]"
 | `create_rails_from_path(path)` | `LLMRails` desde un directorio con `config.yml` y `.co` |
 | `generate(rails, prompt)` | Respuesta con guardrails aplicados |
 | `generate_messages(rails, messages)` | Desde un historial completo |
-| `check_input(rails, text)` | Valida la entrada → `(is_safe, reason)` |
-| `check_output(rails, input, output)` | Valida la salida → `(is_safe, sanitized)` |
+| `check_input(rails, user_input)` | Valida la entrada → `(is_safe, reason)` |
+| `check_output(rails, user_input, llm_output)` | Valida la salida → `(is_safe, sanitized)` |
 | `GuardrailsMiddleware(rails)` | Decorador para proteger handlers |
 
 ### Casos de uso

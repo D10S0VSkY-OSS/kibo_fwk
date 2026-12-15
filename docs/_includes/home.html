@@ -1,0 +1,84 @@
+{% assign t = site.data[page.lang] %}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-text">
+    <p class="kicker">Python · MIT</p>
+    <h1 id="hero-title">{{ t.h1 }}</h1>
+    <p class="lead">{{ t.lead }}</p>
+    <p class="ctas"><a class="solid" href="#start">{{ t.start }}</a><a class="line" href="{{ page.prefix }}install.html">{{ t.first }}</a></p>
+  </div>
+  <form class="stack" aria-label="{{ t.stack }}">
+    <fieldset>
+      <legend class="sr">{{ t.protocol }}</legend>
+      {% for part in t.doors %}
+      <label><input type="radio" name="door" value="{{ part[0] }}"{% if forloop.first %} checked{% endif %}><span>{{ part[1] }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <ol>
+      {% for part in t.doors %}
+      <li class="door {{ part[0] }}" style="--i:{{ forloop.index0 }}">
+        <svg viewBox="0 0 320 120" aria-hidden="true"><path pathLength="100" d="M160 4 316 60 160 116 4 60Z"/><path class="pulse" pathLength="100" d="M160 4 316 60 160 116 4 60Z"/></svg>
+        <span><b>{{ part[2] }}</b> {{ part[3] }}</span>
+      </li>
+      {% endfor %}
+      {% for part in t.core %}
+      <li class="core" style="--i:{{ forloop.index | plus: 3 }}">
+        <svg viewBox="0 0 320 120" aria-hidden="true"><path pathLength="100" d="M160 4 316 60 160 116 4 60Z"/><path class="pulse" pathLength="100" d="M160 4 316 60 160 116 4 60Z"/></svg>
+        <span><b>{{ part[0] }}</b> {{ part[1] }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </form>
+</section>
+
+<section aria-labelledby="what-title">
+  <p class="kicker">{{ t.what }}</p>
+  <h2 id="what-title">{{ t.what_h }}</h2>
+  <div class="cells">
+    {% for cell in t.cells %}<div><h3>{{ cell[0] }}</h3><p>{{ cell[1] }}</p></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="dark" id="start" aria-labelledby="start-title">
+  <p class="kicker">{{ t.start }}</p>
+  <h2 id="start-title">{{ t.start_h }}</h2>
+  <pre tabindex="0"><code>uv add "kibo-fwk[uvicorn]"</code></pre>
+  <pre tabindex="0"><code>from kibo_fwk import HttpServerParams, KiboFwkRestApp
+
+# {{ t.comment }}
+app = KiboFwkRestApp(HttpServerParams(api_keys={"sk-demo": "web"}))
+
+
+@app.entrypoint
+async def invoke(payload: dict, context) -> dict:
+    return {"response": f"{{ t.hello }}, {payload['prompt']}", "client": context.client_id}
+
+
+app.run(port=8080)</code></pre>
+  <ul class="targets">
+    <li><a href="{{ page.prefix }}rest.html"><b>REST</b><span>{{ t.targets[0] }}</span></a></li>
+    <li><a href="{{ page.prefix }}protocols.html#ag-ui--copilotkit"><b>AG-UI</b><span>{{ t.targets[1] }}</span></a></li>
+    <li><a href="{{ page.prefix }}protocols.html#a2a-agent-to-agent"><b>A2A</b><span>{{ t.targets[2] }}</span></a></li>
+    <li><a href="{{ page.prefix }}protocols.html#mcp"><b>MCP</b><span>{{ t.targets[3] }}</span></a></li>
+  </ul>
+</section>
+
+<section aria-labelledby="verify-title">
+  <p class="kicker">{{ t.verify }}</p>
+  <h2 id="verify-title">{{ t.verify_h }}</h2>
+  <p class="lead">{{ t.verify_p }}</p>
+  <ol class="gates">
+    {% for gate in t.gates %}<li>{{ gate }}</li>{% endfor %}
+  </ol>
+  <p class="more"><a href="{{ page.prefix }}cli.html">{{ t.gates_more }}</a></p>
+</section>
+
+<section aria-labelledby="docs-title">
+  <p class="kicker">{{ t.documentation }}</p>
+  <h2 id="docs-title">{{ t.docs_h }}</h2>
+  <div class="index">
+    {% for group in t.nav %}
+    <div><h3>{{ group[0] }}</h3><ul>{% for item in group[1] %}<li><a href="{{ page.prefix }}{{ item[0] }}.html">{{ item[1] }}</a></li>{% endfor %}</ul></div>
+    {% endfor %}
+  </div>
+</section>

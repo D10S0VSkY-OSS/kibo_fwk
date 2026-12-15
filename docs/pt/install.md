@@ -1,51 +1,51 @@
-# Instalación
+# Instalação
 
-`kibo_fwk` se publica en PyPI como `kibo-fwk`. Este capítulo cubre la
-instalación, los extras y un servicio gobernado completo, de cero a
-`kibo verify`, en diez minutos.
+O `kibo_fwk` é publicado no PyPI como `kibo-fwk`. Este capítulo cobre a
+instalação, os extras e um serviço governado completo, do zero até o
+`kibo verify`, em dez minutos.
 
-## Qué incluye el framework
+## O que o framework inclui
 
 | Protocolo | Servidor | Cliente | Uso recomendado |
 |---|---|---|---|
-| HTTP/REST | `KiboFwkRestApp` | `KiboFwkRestClient` | Frontends web y móvil, BFF, integraciones REST |
-| A2A | `KiboFwkAgentA2A` | `KiboFwkA2AClient` | Comunicación agente a agente con Agent Card |
-| MCP | `KiboFwkMcp` | `KiboFwkMcpClient` | Exponer herramientas a IDEs y agentes MCP |
-| AG-UI | `KiboFwkAgui` | CopilotKit (JS) | Frontends de chat agentivo por eventos SSE tipados |
+| HTTP/REST | `KiboFwkRestApp` | `KiboFwkRestClient` | Frontends web e mobile, BFF, integrações REST |
+| A2A | `KiboFwkAgentA2A` | `KiboFwkA2AClient` | Comunicação agente a agente com Agent Card |
+| MCP | `KiboFwkMcp` | `KiboFwkMcpClient` | Expor ferramentas a IDEs e agentes MCP |
+| AG-UI | `KiboFwkAgui` | CopilotKit (JS) | Frontends de chat agêntico por eventos SSE tipados |
 
-Además: FastAPI como motor ASGI (`/docs` en modo debug), app factory
-`create_service_app` con guardia cerrada por defecto, settings tipados, schemas
-compartidos (`AgentParams`, `ChatCompletionRequest[T]`, `KiboRuntimeContext`),
-delegación a agentes remotos por SSE, mTLS, middleware de API key, streaming
-SSE, subida multipart, seguimiento de tareas, envelopes compatibles con
-LangServe y servidor ASGI a elegir (Uvicorn o Hypercorn).
+Além disso: FastAPI como motor ASGI (`/docs` em modo debug), app factory
+`create_service_app` com guarda fechada por padrão, settings tipados, schemas
+compartilhados (`AgentParams`, `ChatCompletionRequest[T]`, `KiboRuntimeContext`),
+delegação a agentes remotos por SSE, mTLS, middleware de API key, streaming
+SSE, upload multipart, acompanhamento de tarefas, envelopes compatíveis com
+LangServe e servidor ASGI à escolha (Uvicorn ou Hypercorn).
 
 ## Instalar
 
 ```bash
-uv add "kibo-fwk[uvicorn]"        # o: pip install "kibo-fwk[uvicorn]"
+uv add "kibo-fwk[uvicorn]"        # ou: pip install "kibo-fwk[uvicorn]"
 uv add --group dev pytest pytest-asyncio pytest-cov ruff ty import-linter
 ```
 
 ### Extras
 
 ```bash
-uv add "kibo-fwk[uvicorn]"                    # servidor ASGI por defecto
+uv add "kibo-fwk[uvicorn]"                    # servidor ASGI padrão
 uv add "kibo-fwk[a2a]" "kibo-fwk[mcp]" "kibo-fwk[agui]"   # protocolos
 uv add "kibo-fwk[langfuse]" "kibo-fwk[instructor]" "kibo-fwk[memory]"
 uv add "kibo-fwk[cache]" "kibo-fwk[resilience]" "kibo-fwk[hypercorn]"
 uv add "kibo-fwk[deepeval]" "kibo-fwk[ragas]" "kibo-fwk[eval]"   # eval = ambos
 uv add "kibo-fwk[guardrails]" "kibo-fwk[examples]"
-uv add "kibo-fwk[all]"                        # todo lo anterior salvo examples
+uv add "kibo-fwk[all]"                        # tudo acima, exceto examples
 ```
 
-## Tu primer servicio gobernado en 10 minutos
+## Seu primeiro serviço governado em 10 minutos
 
-Objetivo: un servicio FastAPI cerrado por defecto, con permisos por scope,
-sondas de salud y un test que garantiza que la superficie pública es una lista
-cerrada.
+Objetivo: um serviço FastAPI fechado por padrão, com permissões por scope,
+probes de saúde e um teste que garante que a superfície pública é uma lista
+fechada.
 
-### 1. Proyecto
+### 1. Projeto
 
 ```bash
 uv init --package orders-api && cd orders-api
@@ -53,7 +53,7 @@ uv add "kibo-fwk[uvicorn]"
 uv add --group dev pytest pytest-asyncio pytest-cov ruff ty import-linter
 ```
 
-Estructura final:
+Estrutura final:
 
 ```
 orders-api/
@@ -83,7 +83,7 @@ class Settings(KiboSettings):
     port: int = Field(default=8000, validation_alias="ORDERS_PORT")
 ```
 
-### 3. DTO y router
+### 3. DTO e router
 
 ```python
 # src/orders_api/orders/application/dtos.py
@@ -115,16 +115,16 @@ async def list_orders(
     return [OrderDTO(id="o-1", owner=principal.email or "")]
 ```
 
-`Security(current_principal, scopes=[...])` deja el candado y los scopes en
-OpenAPI y comprueba cada permiso con el `PermissionChecker` de la app. Sin
-scopes basta con estar autenticado; un principal de máquina (clave interna o
-de servicio) recibe 403 en cualquier endpoint que pida scopes.
+`Security(current_principal, scopes=[...])` deixa o cadeado e os scopes no
+OpenAPI e verifica cada permissão com o `PermissionChecker` da app. Sem
+scopes, basta estar autenticado; um principal de máquina (chave interna ou
+de serviço) recebe 403 em qualquer endpoint que peça scopes.
 
-### 4. Permisos
+### 4. Permissões
 
-El framework no impone un sistema de autorización: cada servicio aporta un
-`PermissionChecker`. Debe ser fail-closed: si el sistema que decide no
-responde, lanza `SecurityError(503, ...)` en lugar de conceder.
+O framework não impõe um sistema de autorização: cada serviço fornece um
+`PermissionChecker`. Ele deve ser fail-closed: se o sistema que decide não
+responde, lance `SecurityError(503, ...)` em vez de conceder.
 
 ```python
 # src/orders_api/permissions.py
@@ -162,8 +162,8 @@ from kibo_fwk.security import (
 from orders_api.orders.infrastructure.router import router as orders
 from orders_api.permissions import StaticPermissionChecker
 
-SESSIONS: dict[str, Principal] = {}   # en producción: almacén de sesiones del BFF
-PUBLIC_SURFACE = PublicSurface.declare({("GET", "/auth/login"): "inicio de sesión SSO"})
+SESSIONS: dict[str, Principal] = {}   # em produção: armazenamento de sessões do BFF
+PUBLIC_SURFACE = PublicSurface.declare({("GET", "/auth/login"): "login SSO"})
 
 auth = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -189,13 +189,13 @@ def build_app() -> FastAPI:
     return app
 ```
 
-`create_service_app` monta, en este orden: envoltura única de errores
-(`{"error": {code, message, status, request_id, timestamp}}`), guardia
-`FailClosedGuard`, middleware `X-Request-ID` y las sondas `GET /health` y
-`GET /ready` (esta última ejecuta los `checks` y responde 503 si alguno falla).
-Las dos sondas se añaden solas a la superficie pública.
+`create_service_app` monta, nesta ordem: wrapper único de erros
+(`{"error": {code, message, status, request_id, timestamp}}`), guarda
+`FailClosedGuard`, middleware `X-Request-ID` e as probes `GET /health` e
+`GET /ready` (esta última executa os `checks` e responde 503 se algum falhar).
+As duas probes são adicionadas sozinhas à superfície pública.
 
-### 6. Arranque
+### 6. Inicialização
 
 ```python
 # src/orders_api/__main__.py
@@ -210,11 +210,11 @@ uvicorn.run(build_app(), host="0.0.0.0", port=settings.port)
 
 ```bash
 uv run python -m orders_api
-curl -i http://127.0.0.1:8000/orders        # 401 UNAUTHENTICATED: cerrado por defecto
+curl -i http://127.0.0.1:8000/orders        # 401 UNAUTHENTICATED: fechado por padrão
 curl -i http://127.0.0.1:8000/health        # 200 {"status":"ok"}
 ```
 
-### 7. Test: superficie pública cerrada y permisos
+### 7. Teste: superfície pública fechada e permissões
 
 ```python
 # tests/test_public_surface.py
@@ -263,19 +263,19 @@ paths = ["src", "tests"]
 uv run kibo verify
 ```
 
-Se detiene en el primer paso que falla: `secrets → format → type-check →
+Ele para no primeiro passo que falha: `secrets → format → type-check →
 lint-fix → architecture → limits → complexity → duplication → security →
-tests`. La primera ejecución crea `.secrets.baseline`; añádelo al repositorio.
-Detalle en [09-cli-kibo.md](09-cli-kibo.md).
+tests`. A primeira execução cria o `.secrets.baseline`; adicione-o ao repositório.
+Detalhes em [cli.md](cli.md).
 
-## Qué puede fallar
+## O que pode dar errado
 
 - **`ImportError: Optional dependency for 'KiboFwkMcp' is not installed`**:
-  instala el extra que indica el mensaje (`uv add "kibo-fwk[mcp]"`).
-- **`/ready` responde 503**: alguna sonda de `checks` devolvió `False` o lanzó;
-  el cuerpo dice cuál (`{"status": "degraded", "checks": {...}}`).
-- **`503 PERMISSIONS_NOT_CONFIGURED`**: un endpoint pide scopes pero la app se
-  creó sin `permission_checker`.
-- **`assert_public_surface` falla con "no responden 401"**: has añadido una
-  ruta y no está en `PublicSurface.declare(...)`; decide si es pública
-  (y escribe el motivo) o si le falta `Security()`.
+  instale o extra indicado na mensagem (`uv add "kibo-fwk[mcp]"`).
+- **`/ready` responde 503**: algum probe de `checks` devolveu `False` ou lançou
+  uma exceção; o corpo da resposta diz qual (`{"status": "degraded", "checks": {...}}`).
+- **`503 PERMISSIONS_NOT_CONFIGURED`**: um endpoint pede scopes, mas a app foi
+  criada sem `permission_checker`.
+- **`assert_public_surface` falha com "no responden 401"**: você adicionou uma
+  rota e ela não está em `PublicSurface.declare(...)`; decida se ela é pública
+  (e escreva o motivo) ou se falta um `Security()`.
