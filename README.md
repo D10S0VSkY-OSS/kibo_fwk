@@ -16,7 +16,7 @@ uv add "kibo-fwk[uvicorn]"        # o: pip install "kibo-fwk[uvicorn]"
 Extras disponibles: `[uvicorn]`, `[a2a]`, `[mcp]`, `[mcp-sdk]`, `[agui]`,
 `[langfuse]`, `[instructor]`, `[memory]`, `[cache]`, `[resilience]`,
 `[hypercorn]`, `[deepeval]`, `[ragas]`, `[eval]`, `[guardrails]`, `[examples]`,
-`[all]`. Detalle en [docs/01-instalacion.md](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/docs/01-instalacion.md).
+`[all]`. Detalle en [docs/01-instalacion.md](https://d10s0vsky-oss.github.io/kibo_fwk/01-instalacion.html).
 
 ## Quickstart REST
 
@@ -56,17 +56,19 @@ uv run kibo ratchet         # el umbral de cobertura solo puede subir
 
 ## Documentación
 
+En <https://d10s0vsky-oss.github.io/kibo_fwk/>.
+
 | Capítulo | Contenido |
 |---|---|
-| [01 · Instalación](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/docs/01-instalacion.md) | Extras y tu primer servicio gobernado en 10 minutos |
-| [02 · HTTP/REST](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/docs/02-http-rest.md) | Contrato `/invoke`, `/stream`, `/batch`, `/upload`, health, tareas, WebSocket |
-| [03 · Configuración](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/docs/03-configuracion.md) | pydantic-settings, `.env`, variables `KIBO_*`, logging |
-| [04 · Protocolos](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/docs/04-protocolos.md) | AG-UI/CopilotKit, multi-protocolo, Uvicorn vs Hypercorn, A2A, MCP |
-| [06 · Extras](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/docs/06-extras.md) | Caché, Langfuse, prompts, Instructor, memoria |
-| [07 · Eval y guardrails](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/docs/07-eval-guardrails.md) | DeepEval, RAGAS, NeMo Guardrails |
-| [08 · Personalización](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/docs/08-personalizacion.md) | Cómo extender el framework y tabla de ejemplos |
-| [09 · CLI `kibo`](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/docs/09-cli-kibo.md) | Subcomandos, `verify`, `security`, `ratchet`, `[tool.kibo.limits]` |
-| [10 · CI local y releases](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/docs/10-releases.md) | `scripts/ci.sh` y publicación en PyPI desde local |
+| [01 · Instalación](https://d10s0vsky-oss.github.io/kibo_fwk/01-instalacion.html) | Extras y tu primer servicio gobernado en 10 minutos |
+| [02 · HTTP/REST](https://d10s0vsky-oss.github.io/kibo_fwk/02-http-rest.html) | Contrato `/invoke`, `/stream`, `/batch`, `/upload`, health, tareas, WebSocket |
+| [03 · Configuración](https://d10s0vsky-oss.github.io/kibo_fwk/03-configuracion.html) | pydantic-settings, `.env`, variables `KIBO_*`, logging |
+| [04 · Protocolos](https://d10s0vsky-oss.github.io/kibo_fwk/04-protocolos.html) | AG-UI/CopilotKit, multi-protocolo, Uvicorn vs Hypercorn, A2A, MCP |
+| [06 · Extras](https://d10s0vsky-oss.github.io/kibo_fwk/06-extras.html) | Caché, Langfuse, prompts, Instructor, memoria |
+| [07 · Eval y guardrails](https://d10s0vsky-oss.github.io/kibo_fwk/07-eval-guardrails.html) | DeepEval, RAGAS, NeMo Guardrails |
+| [08 · Personalización](https://d10s0vsky-oss.github.io/kibo_fwk/08-personalizacion.html) | Cómo extender el framework y tabla de ejemplos |
+| [09 · CLI `kibo`](https://d10s0vsky-oss.github.io/kibo_fwk/09-cli-kibo.html) | Subcomandos, `verify`, `security`, `ratchet`, `[tool.kibo.limits]` |
+| [10 · CI local y releases](https://d10s0vsky-oss.github.io/kibo_fwk/10-releases.html) | `scripts/ci.sh` y publicación en PyPI |
 
 Cómo contribuir: [CONTRIBUTING.md](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/CONTRIBUTING.md).
 

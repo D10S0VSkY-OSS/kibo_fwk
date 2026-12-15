@@ -1,4 +1,4 @@
-# 07 · Evaluación (DeepEval, RAGAS) y guardrails (NeMo)
+# Evaluación y guardrails
 
 `kibo_fwk.eval` mide la calidad de las respuestas fuera de línea, en tests;
 `kibo_fwk.guardrails` protege en tiempo de ejecución bloqueando entradas y

@@ -1,4 +1,6 @@
-# 06 · Extras: caché, Langfuse, prompts, Instructor y memoria
+# Extras
+
+<!-- {% raw %} -->
 
 Cada extra es opcional, se instala con su corchete y, si falta, el framework
 levanta un `ImportError` con el comando exacto. Este capítulo recorre caché
@@ -279,3 +281,5 @@ Referencia: [Mem0 Python Quickstart](https://docs.mem0.ai/open-source/python-qui
   cliente; ajusta `max_retries` o relaja el modelo.
 - **`LongMemory` falla al importar**: `[memory]` no está instalado; el
   `ShortMemory` no lo necesita.
+
+<!-- {% endraw %} -->

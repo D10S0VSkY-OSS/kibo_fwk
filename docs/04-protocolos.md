@@ -1,4 +1,4 @@
-# 04 · Protocolos: AG-UI, multi-protocolo, ASGI, A2A y MCP
+# Protocolos
 
 Un mismo agente puede exponerse por REST, AG-UI (CopilotKit), A2A y MCP, por
 separado o compuestos sobre un único servidor FastAPI. Este capítulo explica

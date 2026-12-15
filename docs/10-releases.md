@@ -1,4 +1,4 @@
-# 10 · CI local y releases
+# CI local y releases
 
 `kibo-fwk` sigue [semver](https://semver.org/lang/es/) y se publica en PyPI.
 El CI se ejecuta en local antes de cada push; GitHub solo interviene para publicar.

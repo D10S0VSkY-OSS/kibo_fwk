@@ -1,25 +1,93 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>kibo_fwk · Documentación</title>
-<style>
-:root{--fg:#1f2328;--muted:#59636e;--bg:#fff;--line:#d1d9e0;--link:#0969da}
-@media (prefers-color-scheme:dark){:root{--fg:#e6edf3;--muted:#9198a1;--bg:#0d1117;--line:#3d444d;--link:#4493f8}}
-body{margin:0 auto;max-width:860px;padding:32px 24px;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif}
-h1{margin:0 0 4px}p{color:var(--muted)}a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
-li{padding:6px 0;border-bottom:1px solid var(--line);list-style:none}ul{padding:0}span{display:block;color:var(--muted);font-size:13px}
-</style></head><body>
-<h1>kibo_fwk</h1>
-<p>Framework Python para exponer agentes de IA por HTTP/REST, A2A, MCP y AG-UI, con servicios FastAPI cerrados por defecto y la CLI de calidad <code>kibo</code>.</p>
-<ul>
-<li><a href="../README.md">README</a><span>Qué es, instalación y quickstart</span></li>
-<li><a href="01-instalacion.md">01 · Instalación</a><span>Extras y primer servicio</span></li>
-<li><a href="02-http-rest.md">02 · HTTP/REST</a><span>/invoke, /stream, /batch, /upload, health, tareas y WebSocket</span></li>
-<li><a href="03-configuracion.md">03 · Configuración y logging</a><span>pydantic-settings, variables KIBO_*</span></li>
-<li><a href="04-protocolos.md">04 · Protocolos</a><span>AG-UI/CopilotKit, A2A, MCP, Uvicorn o Hypercorn</span></li>
-<li><a href="06-extras.md">06 · Extras</a><span>Caché, Langfuse, prompts, Instructor, memoria</span></li>
-<li><a href="07-eval-guardrails.md">07 · Evaluación y guardrails</a><span>DeepEval, RAGAS, NeMo Guardrails</span></li>
-<li><a href="08-personalizacion.md">08 · Personalización</a><span>Puntos de extensión y ejemplos</span></li>
-<li><a href="09-cli-kibo.md">09 · CLI kibo</a><span>verify, security, complexity, duplication, ratchet</span></li>
-<li><a href="10-releases.md">10 · CI local y releases</a><span>scripts/ci.sh y publicación en PyPI desde local</span></li>
-</ul>
-</body></html>
+---
+layout: home
+---
+{% assign doors = "rest|REST|POST /invoke|web y scripts,agui|AG-UI|eventos SSE|interfaces de chat,a2a|A2A|Agent Card|otros agentes,mcp|MCP|herramientas|IDE y asistentes" | split: "," %}
+{% assign core = "acceso|API key o JWT,permisos|un scope por ruta,contexto|quién llama,tu función|tu código" | split: "," %}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-text">
+    <p class="kicker">Python · MIT</p>
+    <h1 id="hero-title">Un agente. Cuatro puertas.</h1>
+    <p class="lead">Escribe la función una vez y publícala por REST, AG-UI, A2A y MCP desde un solo servidor, con las mismas claves para todos.</p>
+    <p class="ctas"><a class="solid" href="#empezar">Empezar</a><a class="line" href="{{ '/01-instalacion.html' | relative_url }}">Primer servicio</a></p>
+  </div>
+  <form class="stack" aria-label="Por dónde entra una petición">
+    <fieldset>
+      <legend class="sr">Protocolo</legend>
+      {% for door in doors %}{% assign part = door | split: "|" %}
+      <label><input type="radio" name="door" value="{{ part[0] }}"{% if forloop.first %} checked{% endif %}><span>{{ part[1] }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <ol>
+      {% for door in doors %}{% assign part = door | split: "|" %}
+      <li class="door {{ part[0] }}" style="--i:{{ forloop.index0 }}">
+        <svg viewBox="0 0 320 120" aria-hidden="true"><path pathLength="100" d="M160 4 316 60 160 116 4 60Z"/><path class="pulse" pathLength="100" d="M160 4 316 60 160 116 4 60Z"/></svg>
+        <span><b>{{ part[2] }}</b> {{ part[3] }}</span>
+      </li>
+      {% endfor %}
+      {% for layer in core %}{% assign part = layer | split: "|" %}
+      <li class="core" style="--i:{{ forloop.index | plus: 3 }}">
+        <svg viewBox="0 0 320 120" aria-hidden="true"><path pathLength="100" d="M160 4 316 60 160 116 4 60Z"/><path class="pulse" pathLength="100" d="M160 4 316 60 160 116 4 60Z"/></svg>
+        <span><b>{{ part[0] }}</b> {{ part[1] }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </form>
+</section>
+
+<section aria-labelledby="what-title">
+  <p class="kicker">Qué incluye</p>
+  <h2 id="what-title">Lo que rodea a tu agente, ya resuelto.</h2>
+  <div class="cells">
+    <div><h3>Cerrado por defecto</h3><p>Los servicios creados con <code>create_service_app</code> rechazan toda ruta que no declares pública, y tu test puede comprobar la lista.</p></div>
+    <div><h3>Identidad</h3><p>API keys, JWT y OAuth. La función recibe quién llama, no una cabecera que interpretar.</p></div>
+    <div><h3>Streaming</h3><p>Respuestas por SSE y WebSocket, lotes, subida de ficheros y tareas largas con seguimiento.</p></div>
+    <div><h3>Memoria y caché</h3><p>Conversaciones cortas, recuerdos largos y caché en memoria o Redis. Instalas solo el extra que uses.</p></div>
+    <div><h3>Salidas con forma</h3><p>El modelo responde con tus clases de Pydantic, también a partir de un JSON Schema.</p></div>
+    <div><h3>Evaluación y límites</h3><p>Mide las respuestas en tus tests y pon reglas a lo que entra y lo que sale.</p></div>
+  </div>
+</section>
+
+<section class="dark" id="empezar" aria-labelledby="start-title">
+  <p class="kicker">Empezar</p>
+  <h2 id="start-title">Del fichero vacío a una API con llave.</h2>
+  <pre tabindex="0"><code>uv add "kibo-fwk[uvicorn]"</code></pre>
+  <pre tabindex="0"><code>from kibo_fwk import HttpServerParams, KiboFwkRestApp
+
+# Sin api_keys, el servidor responde a cualquiera.
+app = KiboFwkRestApp(HttpServerParams(api_keys={"sk-demo": "web"}))
+
+
+@app.entrypoint
+async def invoke(payload: dict, context) -> dict:
+    return {"response": f"Hola, {payload['prompt']}", "client": context.client_id}
+
+
+app.run(port=8080)</code></pre>
+  <ul class="targets">
+    <li><a href="{{ '/02-http-rest.html' | relative_url }}"><b>REST</b><span>Invocar, transmitir, lotes y ficheros</span></a></li>
+    <li><a href="{{ '/04-protocolos.html' | relative_url }}#ag-ui--copilotkit"><b>AG-UI</b><span>Chat con eventos tipados</span></a></li>
+    <li><a href="{{ '/04-protocolos.html' | relative_url }}#a2a-agent-to-agent"><b>A2A</b><span>De agente a agente</span></a></li>
+    <li><a href="{{ '/04-protocolos.html' | relative_url }}#mcp"><b>MCP</b><span>Herramientas para IDE y asistentes</span></a></li>
+  </ul>
+</section>
+
+<section aria-labelledby="verify-title">
+  <p class="kicker">CLI kibo</p>
+  <h2 id="verify-title">Un comando antes de cada commit.</h2>
+  <p class="lead"><code>kibo verify</code> se detiene en el primer fallo. En duplicados, seguridad y complejidad, la deuda que ya tenías no bloquea; la nueva, sí.</p>
+  <ol class="gates">
+    {% assign gates = "secretos,formato,tipos,lint,capas,tamaño,complejidad,duplicados,seguridad,tests" | split: "," %}
+    {% for gate in gates %}<li>{{ gate }}</li>{% endfor %}
+  </ol>
+  <p class="more"><a href="{{ '/09-cli-kibo.html' | relative_url }}">Cómo se configura cada paso</a></p>
+</section>
+
+<section aria-labelledby="docs-title">
+  <p class="kicker">Documentación</p>
+  <h2 id="docs-title">Lee solo lo que necesitas.</h2>
+  <div class="index">
+    {% for group in site.data.nav %}
+    <div><h3>{{ group.title }}</h3><ul>{% for item in group.pages %}<li><a href="{{ item.url | relative_url }}">{{ item.title }}</a></li>{% endfor %}</ul></div>
+    {% endfor %}
+  </div>
+</section>

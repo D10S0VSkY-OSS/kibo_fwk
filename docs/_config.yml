@@ -1,0 +1,13 @@
+# GitHub Pages publica esta carpeta. Cada .md es una página; el menú está en _data/nav.yml.
+# Vista previa: CONTRIBUTING.md.
+title: kibo_fwk
+description: Framework Python para publicar agentes de IA por REST, AG-UI, A2A y MCP desde un solo servidor.
+url: https://d10s0vsky-oss.github.io
+baseurl: /kibo_fwk
+repository: D10S0VSkY-OSS/kibo_fwk
+lang: es
+defaults:
+  - scope: {path: ""}
+    values: {layout: doc}
+kramdown:
+  toc_levels: 2..2

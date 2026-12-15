@@ -1,4 +1,4 @@
-# 01 · Instalación
+# Instalación
 
 `kibo_fwk` se publica en PyPI como `kibo-fwk`. Este capítulo cubre la
 instalación, los extras y un servicio gobernado completo, de cero a

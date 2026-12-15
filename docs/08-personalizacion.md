@@ -1,4 +1,4 @@
-# 08 · Personalización y tabla de ejemplos
+# Personalización
 
 El framework fija el envelope HTTP y la seguridad; casi todo lo demás es tuyo:
 la forma de `input` y `output`, rutas adicionales, servidor ASGI, guardrails o

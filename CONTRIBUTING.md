@@ -107,3 +107,15 @@ se revisa en el PR.
 Semver. Todo el CI/CD es local: se sube `version` en `pyproject.toml`, se
 documenta en `CHANGELOG.md` y `scripts/release.sh` comprueba, etiqueta y publica
 en PyPI. Detalle en [docs/10-releases.md](docs/10-releases.md).
+
+## Documentación
+
+`docs/` es el sitio que publica GitHub Pages. Para verlo como quedará:
+
+```bash
+docker run --rm -v "$PWD:/github/workspace" -e GITHUB_WORKSPACE=/github/workspace \
+  -e GITHUB_REPOSITORY=D10S0VSkY-OSS/kibo_fwk \
+  -e INPUT_SOURCE=docs -e INPUT_DESTINATION=_site/kibo_fwk \
+  ghcr.io/actions/jekyll-build-pages:v1.0.13
+python3 -m http.server -d _site 4000   # http://localhost:4000/kibo_fwk/
+```

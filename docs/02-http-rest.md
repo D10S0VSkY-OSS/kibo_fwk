@@ -1,4 +1,4 @@
-# 02 · HTTP/REST: contrato, personalización y ejemplos
+# HTTP/REST
 
 `KiboFwkRestApp` expone un agente por HTTP con envelopes compatibles con
 LangServe: `/invoke`, `/stream`, `/stream_log`, `/batch`, `/upload/{name}`,

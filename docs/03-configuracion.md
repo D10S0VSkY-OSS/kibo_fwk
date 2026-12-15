@@ -1,4 +1,4 @@
-# 03 · Configuración y logging
+# Configuración y logging
 
 Toda la configuración del framework es tipada con `pydantic-settings`: cada
 módulo tiene su clase, cada campo su variable de entorno con prefijo `KIBO_*`,

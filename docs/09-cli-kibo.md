@@ -1,4 +1,4 @@
-# 09 · CLI de desarrollo `kibo`
+# CLI de desarrollo `kibo`
 
 `kibo` (paquete `kibo_fwk.kibodev`) centraliza las tareas de calidad de
 cualquier proyecto que dependa del framework: tests, formato, tipos, secretos,
@@ -342,5 +342,8 @@ Sirve la carpeta `docs/` (portada de marca, capítulos y diagramas) con
 uv run kibo docs                 # http://127.0.0.1:8080/index.html
 uv run kibo docs --port 9000 --open   # otro puerto y abre el navegador
 ```
+
+En este repositorio `docs/` es un sitio de Jekyll: para verlo maquetado usa la vista
+previa de [CONTRIBUTING.md](https://github.com/D10S0VSkY-OSS/kibo_fwk/blob/main/CONTRIBUTING.md).
 
 `Ctrl+C` lo para. Si no existe `docs/index.html`, el comando falla con código 1.
