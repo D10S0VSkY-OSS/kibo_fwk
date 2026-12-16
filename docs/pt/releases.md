@@ -16,13 +16,16 @@ histórico (com Docker). Rode-o antes de cada push.
 
 ## Publicar uma versão
 
-1. Aumente a `version` no `pyproject.toml`, documente a mudança no `CHANGELOG.md` e
-   faça o commit na `main`.
-2. Crie a tag e envie:
+A versão, o changelog e a tag saem de um único comando:
 
-   ```bash
-   scripts/release.sh
-   ```
+```bash
+scripts/release.sh          # ou: patch, minor, major
+```
+
+Sem argumento, os commits desde a última tag decidem: `feat:` ou uma mudança
+incompatível (`!`, `BREAKING CHANGE:`) incrementa minor; o resto, patch. A partir da 1.0,
+uma mudança incompatível incrementa major. Se as verificações falharem, corrija, faça
+commit e execute de novo: ele retoma a mesma versão.
 
 O script verifica se a árvore está limpa e na `main`, executa `scripts/ci.sh`
 e envia a tag `vX.Y.Z`. Ao recebê-la, o `.github/workflows/release.yml` repete

@@ -16,15 +16,19 @@ whole history (with Docker). Run it before every push.
 
 ## Publishing a release
 
-1. Bump `version` in `pyproject.toml`, document the change in `CHANGELOG.md`
-   and commit to `main`.
-2. Tag and push:
+The version, the changelog and the tag come from one command:
 
-   ```bash
-   scripts/release.sh
-   ```
+```bash
+scripts/release.sh          # or: patch, minor, major
+```
 
-The script checks that the tree is clean and on `main`, runs `scripts/ci.sh`,
+Without an argument, the commits since the last tag decide the version: `feat:` or an
+incompatible change (`!`, `BREAKING CHANGE:`) bumps the minor, anything else the patch.
+From 1.0 on, an incompatible change bumps the major. If the checks fail, fix the problem,
+commit and run it again: it resumes the same version.
+
+The script checks that the tree is clean and on `main`, writes the version and
+`CHANGELOG.md`, runs `scripts/ci.sh`,
 and pushes the `vX.Y.Z` tag. When the tag arrives, `.github/workflows/release.yml`
 repeats the CI, builds the sdist and wheel, and publishes them.
 

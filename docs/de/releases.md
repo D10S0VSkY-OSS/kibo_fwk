@@ -17,13 +17,16 @@ gesamte Historie aus (mit Docker). Führe das Skript vor jedem Push aus.
 
 ## Eine Version veröffentlichen
 
-1. Erhöhe `version` in `pyproject.toml`, dokumentiere die Änderung in
-   `CHANGELOG.md` und committe auf `main`.
-2. Tagge und pushe:
+Version, Changelog und Tag entstehen mit einem einzigen Befehl:
 
-   ```bash
-   scripts/release.sh
-   ```
+```bash
+scripts/release.sh          # oder: patch, minor, major
+```
+
+Ohne Argument entscheiden die Commits seit dem letzten Tag: `feat:` oder eine
+inkompatible Änderung (`!`, `BREAKING CHANGE:`) erhöht minor, alles andere patch. Ab 1.0
+erhöht eine inkompatible Änderung major. Schlagen die Prüfungen fehl, behebe das Problem,
+committe und starte den Befehl erneut: Er setzt dieselbe Version fort.
 
 Das Skript prüft, dass der Working Tree sauber ist und auf `main` liegt, führt
 `scripts/ci.sh` aus und pusht den Tag `vX.Y.Z`. Sobald er eintrifft, wiederholt

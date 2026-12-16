@@ -16,13 +16,16 @@ tout l'historique (avec Docker). Lancez-le avant chaque push.
 
 ## Publier une version
 
-1. Augmentez `version` dans `pyproject.toml`, documentez le changement dans
-   `CHANGELOG.md` et faites un commit sur `main`.
-2. Créez le tag et poussez-le :
+La version, le changelog et l'étiquette viennent d'une seule commande :
 
-   ```bash
-   scripts/release.sh
-   ```
+```bash
+scripts/release.sh          # ou : patch, minor, major
+```
+
+Sans argument, les commits depuis la dernière étiquette décident : `feat:` ou un
+changement incompatible (`!`, `BREAKING CHANGE:`) incrémente minor, le reste patch. À
+partir de la 1.0, un changement incompatible incrémente major. Si les vérifications
+échouent, corrigez, faites un commit et relancez : la même version est reprise.
 
 Le script vérifie que l'arbre de travail est propre et sur `main`, exécute
 `scripts/ci.sh` et pousse le tag `vX.Y.Z`. À la réception du tag,

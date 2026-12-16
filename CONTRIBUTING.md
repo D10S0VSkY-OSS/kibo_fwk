@@ -104,9 +104,8 @@ se revisa en el PR.
 
 ## Versionado y publicación
 
-Semver. Todo el CI/CD es local: se sube `version` en `pyproject.toml`, se
-documenta en `CHANGELOG.md` y `scripts/release.sh` comprueba, etiqueta y publica
-en PyPI. Detalle en [docs/es/releases.md](docs/es/releases.md).
+Semver. `scripts/release.sh` decide la versión por los commits (`feat:`, `fix:`, `!`),
+escribe `CHANGELOG.md`, comprueba y sube la etiqueta; GitHub la publica en PyPI. Detalle en [docs/es/releases.md](docs/es/releases.md).
 
 ## Documentación
 

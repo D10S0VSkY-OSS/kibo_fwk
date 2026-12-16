@@ -14,6 +14,8 @@ uv run kibo complexity
 uv run kibo duplication
 uv run kibo security
 uv run kibo secrets
+# kibo secrets reescribe la fecha de la línea base aunque nada cambie; eso ensuciaría el árbol.
+if git diff -I'generated_at' --quiet -- .secrets.baseline; then git checkout -q -- .secrets.baseline; fi
 uv run pytest
 # gitleaks sobre todo el historial de git, con la lista de claves de ejemplo permitidas.
 docker run --rm -v "$PWD":/repo:ro ghcr.io/gitleaks/gitleaks:v8.30.1 \
