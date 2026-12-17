@@ -53,6 +53,34 @@ def test_verify_stops_at_the_first_failing_step(recorded: list[str], monkeypatch
     assert recorded[-1] == "limits" and "tests" not in recorded
 
 
+def test_unconfigured_steps_are_reported_as_skipped(
+    recorded: list[str], tmp_path: Path, monkeypatch, capsys
+) -> None:
+    (tmp_path / "pyproject.toml").write_text("[tool.kibo.complexity]\n")
+    monkeypatch.setattr(commands, "_project_root", lambda: str(tmp_path))
+
+    assert commands.run_verify([]) == 0
+
+    assert recorded == [
+        "secrets",
+        "format",
+        "type-check",
+        "lint-fix",
+        "limits",
+        "complexity",
+        "tests",
+    ]
+    output = capsys.readouterr().err
+    assert "7 passed · 3 skipped (architecture, duplication, security)" in output
+    assert "skipped: no [tool.kibo.security] in pyproject.toml" in output
+    assert "no new security findings" not in output
+
+
+def test_summary_says_all_when_nothing_is_skipped(recorded: list[str], capsys) -> None:
+    assert commands.run_verify([]) == 0
+    assert "All 10 checks passed" in capsys.readouterr().err
+
+
 def test_verify_forwards_unsafe_fixes_and_extra_args(monkeypatch) -> None:
     seen: list[list[str]] = []
     for name in ("run_secrets", "run_format", "run_compile_once"):
