@@ -124,6 +124,10 @@ def _secret_exclude_args() -> list[str]:
     return args
 
 
+# detect-secrets, widened to untracked files and to projects inside a monorepo.
+_SECRET_SCAN = ("uv", "run", "python", "-m", "kibo_fwk.kibodev.secret_scan", "scan")
+
+
 def run_secrets(extra: list[str], *, audit: bool = False) -> int:
     """Scan for secrets and check against the baseline.
 
@@ -145,7 +149,7 @@ def run_secrets(extra: list[str], *, audit: bool = False) -> int:
         # detect-secrets >=1.0 removed -o; redirect stdout to the baseline file
         with open(baseline, "w") as f:
             result = subprocess.run(
-                ["uv", "run", "detect-secrets", "scan", *_exclude, *extra],
+                [*_SECRET_SCAN, *_exclude, *extra],
                 stdout=f,
                 cwd=_project_root(),
             )
@@ -158,10 +162,7 @@ def run_secrets(extra: list[str], *, audit: bool = False) -> int:
         # Re-scan against existing baseline: updates the file in-place, new secrets get is_secret=null
         code = _exec(
             [
-                "uv",
-                "run",
-                "detect-secrets",
-                "scan",
+                *_SECRET_SCAN,
                 "--baseline",
                 baseline,
                 *_exclude,
@@ -416,7 +417,10 @@ _POLL_INTERVAL_S = 0.4
 # Non-standard port env var or healthcheck path for specific servers.
 _SPECIAL_CONFIG: dict[str, tuple[str, str | None]] = {
     "a2a_server_example.py": ("KIBO_A2A_PORT", "/.well-known/agent-card.json"),
-    "mcp_server_example.py": ("PORT", None),  # MCP has no HTTP healthcheck
+    "agui_server_example.py": ("KIBO_AGUI_PORT", "/"),  # AG-UI has no /ping
+    "mcp_server_example.py": ("KIBO_MCP_PORT", None),  # MCP has no HTTP healthcheck
+    "mcp_server_stateful_sse_example.py": ("KIBO_MCP_PORT", "/health"),
+    "mcp_server_stateless_json_example.py": ("KIBO_MCP_PORT", "/health"),
 }
 
 # Files that contain app.run() but are not directly startable without extra setup:
@@ -426,6 +430,8 @@ _SKIP_EXAMPLES: frozenset[str] = frozenset(
         "mtls_example.py",
         "oauth_server_azure.py",
         "obo_server_azure.py",
+        "prompts_example.py",  # a script; the server needs --server
+        "remote_agent_example.py",  # one process per role, passed as an argument
     }
 )
 

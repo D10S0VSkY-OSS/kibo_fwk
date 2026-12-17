@@ -48,7 +48,7 @@ cerrada.
 ### 1. Proyecto
 
 ```bash
-uv init --package orders-api && cd orders-api
+uv init --lib orders-api && cd orders-api
 uv add "kibo-fwk[uvicorn]"
 uv add --group dev pytest pytest-asyncio pytest-cov ruff ty import-linter
 ```
@@ -71,6 +71,11 @@ orders-api/
 ```
 
 ### 2. Settings
+
+```python
+# src/orders_api/__init__.py
+"""Orders service."""
+```
 
 ```python
 # src/orders_api/settings.py
@@ -226,6 +231,7 @@ from kibo_fwk.security import Principal
 from kibo_fwk.security.testing import assert_public_surface
 
 from orders_api.app import SESSIONS, build_app
+from orders_api.settings import Settings
 
 
 @pytest.fixture
@@ -245,6 +251,11 @@ async def test_granted_reads_and_others_are_forbidden(app: FastAPI) -> None:
         assert (await http.get("/orders", cookies={"session": "sid-ana"})).status_code == 200
         assert (await http.get("/orders", cookies={"session": "sid-bob"})).status_code == 403
         assert (await http.get("/orders")).status_code == 401
+
+
+def test_port_comes_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ORDERS_PORT", "9000")
+    assert Settings().port == 9000
 ```
 
 ```toml
@@ -252,6 +263,9 @@ async def test_granted_reads_and_others_are_forbidden(app: FastAPI) -> None:
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 addopts = "-q --cov=orders_api --cov-report=term-missing --cov-fail-under=90"
+
+[tool.coverage.run]
+omit = ["*/__main__.py"]
 
 [tool.kibo.limits]
 paths = ["src", "tests"]

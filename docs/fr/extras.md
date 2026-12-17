@@ -121,9 +121,9 @@ Langfuse UI                          kibo_fwk
 ### Cas d'usage
 
 ```python
-from kibo_fwk.prompts import PromptManager
+from kibo_fwk.prompts import PromptManager, PromptsConfig
 
-pm = PromptManager(default_label="production", cache_ttl=300)
+pm = PromptManager(config=PromptsConfig(default_label="production", cache_ttl=300))
 pm.register_fallback("kibo/rag-answer",
                      "Context: {{context}}\nQuestion: {{question}}\nAnswer:")
 
@@ -196,8 +196,8 @@ class City(BaseModel):
 
 
 client = create_client()          # OpenAI par défaut
-city = await extract(client, "Paris est la capitale de la France, avec environ 2,1 millions d'habitants",
-                     response_model=City)
+city = await extract(City, [{"role": "user", "content": "Paris est la capitale de la France, avec environ 2,1 millions d'habitants"}],
+                     client=client)
 ```
 
 Requête `POST /invoke` `{"input": {"text": "..."}}` → réponse avec le schéma que

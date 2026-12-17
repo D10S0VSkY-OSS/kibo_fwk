@@ -79,6 +79,10 @@ Erkennt eingebettete Secrets mit detect-secrets. Die Datei `.secrets.baseline`
 wird immer vom Scan ausgeschlossen und auf relative Pfade normalisiert, damit
 sie sich zwischen Rechnern nicht ändert.
 
+Geprüft werden alle Dateien des Projekts, die git nicht ignoriert, ob committet oder
+nicht, auch wenn das Projekt ein Unterordner des Repositorys ist. Ohne git-Repository
+wird alles außer virtuellen Umgebungen, `node_modules` und Caches geprüft.
+
 ```bash
 uv run kibo secrets            # nicht interaktiv, CI-tauglich
 uv run kibo secrets --audit    # öffnet das interaktive Review, wenn etwas offen ist

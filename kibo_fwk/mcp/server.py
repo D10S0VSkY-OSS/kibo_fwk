@@ -45,6 +45,7 @@ from typing import Any, Optional, Union
 try:
     import fastmcp
     from fastmcp import FastMCP
+    from fastmcp.tools import Tool
 except ModuleNotFoundError as exc:
     raise ImportError(
         "MCP support requires optional dependencies. "
@@ -81,7 +82,7 @@ class KiboFwkMcp:
 
     def __init__(
         self,
-        name: str = "",
+        name: Union[str, McpServerParams] = "",
         auth: Optional[Any] = None,
         api_keys: Optional[dict] = None,
         transforms: Optional[list[Any]] = None,
@@ -89,6 +90,10 @@ class KiboFwkMcp:
         params: Optional[McpServerParams] = None,
         **kwargs,
     ):
+        if isinstance(name, McpServerParams):
+            if params is not None:
+                raise TypeError("pass McpServerParams once: positionally or as params=")
+            name, params = "", name
         p = params
         name = (p.name if p else None) or name
         auth = (p.auth if p else None) or auth
@@ -153,16 +158,14 @@ class KiboFwkMcp:
 
     def _log_tools(self) -> None:
         """Log registered MCP tools on startup."""
-        try:
-            # FastMCP stores tools in _tool_manager._tools (dict of name→Tool)
-            mgr = getattr(self._mcp, "_tool_manager", None)
-            tools = getattr(mgr, "_tools", None) if mgr else None
-            if tools and isinstance(tools, dict):
-                names = ", ".join(sorted(tools.keys()))
-            else:
-                names = "(none)"
-        except Exception:
+        # Private FastMCP attributes: if they move, say so instead of "(none)".
+        provider = getattr(self._mcp, "_local_provider", None)
+        components = getattr(provider, "_components", None)
+        if components is None:
             names = "(unknown)"
+        else:
+            tools = {c.name for c in components.values() if isinstance(c, Tool)}
+            names = ", ".join(sorted(tools)) or "(none)"
         self.logger.info("Tools: %s", names)
 
     def run(

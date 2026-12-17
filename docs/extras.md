@@ -120,9 +120,9 @@ Langfuse UI                          kibo_fwk
 ### Use cases
 
 ```python
-from kibo_fwk.prompts import PromptManager
+from kibo_fwk.prompts import PromptManager, PromptsConfig
 
-pm = PromptManager(default_label="production", cache_ttl=300)
+pm = PromptManager(config=PromptsConfig(default_label="production", cache_ttl=300))
 pm.register_fallback("kibo/rag-answer",
                      "Context: {{context}}\nQuestion: {{question}}\nAnswer:")
 
@@ -194,8 +194,8 @@ class City(BaseModel):
 
 
 client = create_client()          # OpenAI by default
-city = await extract(client, "Paris is the capital of France, with about 2.1 million inhabitants",
-                     response_model=City)
+city = await extract(City, [{"role": "user", "content": "Paris is the capital of France, with about 2.1 million inhabitants"}],
+                     client=client)
 ```
 
 Request `POST /invoke` `{"input": {"text": "..."}}` → response with the schema

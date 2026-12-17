@@ -78,6 +78,10 @@ Detecta secretos incrustados con detect-secrets. El fichero
 `.secrets.baseline` se excluye siempre del escaneo y se normaliza a rutas
 relativas para que no cambie entre máquinas.
 
+Analiza todos los ficheros del proyecto que git no ignora, estén o no en un commit,
+también cuando el proyecto es una subcarpeta del repositorio. Sin repositorio git lo
+analiza todo salvo entornos virtuales, `node_modules` y cachés.
+
 ```bash
 uv run kibo secrets            # no interactivo, apto para CI
 uv run kibo secrets --audit    # abre la revisión interactiva si hay pendientes
