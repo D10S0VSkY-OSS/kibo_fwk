@@ -79,6 +79,10 @@ Détecte les secrets intégrés au code avec detect-secrets. Le fichier
 `.secrets.baseline` est toujours exclu de l'analyse et normalisé en chemins
 relatifs pour qu'il ne change pas d'une machine à l'autre.
 
+Analyse tous les fichiers du projet que git n'ignore pas, commités ou non, y compris
+quand le projet est un sous-dossier du dépôt. Sans dépôt git, tout est analysé sauf les
+environnements virtuels, `node_modules` et les caches.
+
 ```bash
 uv run kibo secrets            # non interactif, adapté à la CI
 uv run kibo secrets --audit    # ouvre la revue interactive s'il reste des cas en attente

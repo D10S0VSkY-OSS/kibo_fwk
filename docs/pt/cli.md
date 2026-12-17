@@ -78,6 +78,10 @@ Detecta segredos embutidos no código com o detect-secrets. O arquivo
 `.secrets.baseline` é sempre excluído da varredura e é normalizado para caminhos
 relativos para que não mude entre máquinas.
 
+Analisa todos os ficheiros do projeto que o git não ignora, estejam ou não num commit,
+também quando o projeto é uma subpasta do repositório. Sem repositório git, analisa
+tudo exceto ambientes virtuais, `node_modules` e caches.
+
 ```bash
 uv run kibo secrets            # não interativo, adequado para CI
 uv run kibo secrets --audit    # abre a revisão interativa se houver pendências

@@ -78,6 +78,10 @@ Detects embedded secrets with detect-secrets. The `.secrets.baseline` file is
 always excluded from the scan and normalized to relative paths so that it does
 not change between machines.
 
+It scans every file of the project that git does not ignore, committed or not, also
+when the project is a subfolder of the repository. Without a git repository it scans
+everything except virtual environments, `node_modules` and caches.
+
 ```bash
 uv run kibo secrets            # non-interactive, suitable for CI
 uv run kibo secrets --audit    # opens the interactive review if anything is pending

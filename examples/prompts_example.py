@@ -76,7 +76,7 @@ PROMPTS TO CREATE IN LANGFUSE (Prompts → New prompt)
 ──────────────────────────────────────────────────────────────────────
 """
 
-from kibo_fwk.prompts import PromptManager
+from kibo_fwk.prompts import PromptManager, PromptsConfig
 
 
 def setup_prompt_manager() -> PromptManager:
@@ -86,10 +86,12 @@ def setup_prompt_manager() -> PromptManager:
     When Langfuse IS available, the remote prompts take priority.
     """
     pm = PromptManager(
-        # These can also be set via env vars:
-        # host="https://langfuse.example.com",
-        cache_ttl=300,  # Cache prompts for 5 minutes
-        default_label="production",  # Always fetch the "production" version
+        config=PromptsConfig(
+            # These can also be set via env vars:
+            # host="https://langfuse.example.com",
+            cache_ttl=300,  # Cache prompts for 5 minutes
+            default_label="production",  # Always fetch the "production" version
+        )
     )
 
     # -- Register local fallbacks (used when Langfuse is down) -----------
@@ -296,7 +298,6 @@ def example_with_server():
     app.run(
         host=os.getenv("HOST", "0.0.0.0"),
         port=int(os.getenv("PORT", "8080")),
-        reload=os.getenv("RELOAD", "1") == "1",
     )
 
 
