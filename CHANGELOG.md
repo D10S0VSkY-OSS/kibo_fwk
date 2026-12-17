@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+- fix: make the getting-started guide, the MCP example and kibo secrets work as documented
+- ci: decide the version from the commits and pin the release actions
+
 ## 0.2.1
 
 - Documentación en inglés, español, francés, alemán y portugués.
