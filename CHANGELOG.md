@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- fix(verify): report unconfigured steps as skipped instead of passed
+
 ## 0.2.2
 
 - fix: make the getting-started guide, the MCP example and kibo secrets work as documented
