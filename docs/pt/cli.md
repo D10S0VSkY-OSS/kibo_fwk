@@ -124,6 +124,9 @@ uv run kibo verify --unsafe-fixes   # ruff check --fix --unsafe-fixes
 | 9 | `security` | `kibo security` | aparecer um achado de segurança que não está na linha de base (é ignorado sem `[tool.kibo.security]`) |
 | 10 | `tests` | `uv run pytest tests/` | um teste falhar ou a cobertura ficar abaixo de `--cov-fail-under` |
 
+Uma etapa sem a sua seção `[tool.*]` não é executada nem conta como aprovada: o resumo
+diz `6 passed · 4 skipped (…)` e o código de saída continua sendo 0.
+
 Os passos 1, 2 e 4 modificam arquivos (baseline, formatação, correções seguras);
 revise o diff antes do commit.
 

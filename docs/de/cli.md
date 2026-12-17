@@ -127,6 +127,9 @@ uv run kibo verify --unsafe-fixes   # ruff check --fix --unsafe-fixes
 | 9 | `security` | `kibo security` | ein Sicherheitsfund auftaucht, der nicht in der Baseline steht (entfällt ohne `[tool.kibo.security]`) |
 | 10 | `tests` | `uv run pytest tests/` | ein Test fehlschlägt oder die Abdeckung unter `--cov-fail-under` fällt |
 
+Ein Schritt ohne seinen Abschnitt `[tool.*]` läuft nicht und zählt nicht als bestanden:
+Die Zusammenfassung lautet `6 passed · 4 skipped (…)`, der Exit-Code bleibt 0.
+
 Die Schritte 1, 2 und 4 verändern Dateien (Baseline, Format, sichere Fixes);
 prüfe den Diff vor dem Commit.
 

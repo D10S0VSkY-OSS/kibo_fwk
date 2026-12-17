@@ -246,10 +246,19 @@ def run_compile_once(extra: list[str]) -> int:
 _VERIFY_WIDTH = 64
 
 
+def _is_configured(section: str) -> bool:
+    """True when ``pyproject.toml`` has the table ``[tool.<section>]``."""
+    table = tomllib.loads(Path(_project_root(), "pyproject.toml").read_text()).get("tool", {})
+    for key in section.split("."):
+        table = table.get(key)
+        if table is None:
+            return False
+    return True
+
+
 def run_lint_imports() -> int:
     """``uv run lint-imports`` cuando el proyecto declara contratos ``[tool.importlinter]``."""
-    pyproject = Path(_project_root(), "pyproject.toml")
-    if "[tool.importlinter]" not in pyproject.read_text():
+    if not _is_configured("importlinter"):
         print("  (sin contratos [tool.importlinter]; paso omitido)", file=sys.stderr)
         return 0
     return _exec(["uv", "run", "lint-imports"])
@@ -356,6 +365,15 @@ def _runners(extra: list[str], *, unsafe: bool) -> dict[str, Callable[[], int]]:
     }
 
 
+# Steps that do nothing until the project declares this [tool.*] table.
+_STEP_SECTIONS = {
+    "architecture": "importlinter",
+    "complexity": "kibo.complexity",
+    "duplication": "kibo.duplication",
+    "security": "kibo.security",
+}
+
+
 def _pipeline(extra: list[str], *, unsafe: bool) -> tuple[_Step, ...]:
     runners = _runners(extra, unsafe=unsafe)
     return tuple(
@@ -379,6 +397,21 @@ def _fail(reason: str) -> None:
     print(f"  ✖  {reason}", file=sys.stderr)
 
 
+def _skipped(step: _Step) -> bool:
+    """Report *step* as skipped when the project has not configured it."""
+    section = _STEP_SECTIONS.get(step.name)
+    if section is None or _is_configured(section):
+        return False
+    print(f"  –  skipped: no [tool.{section}] in pyproject.toml", file=sys.stderr)
+    return True
+
+
+def _summary(total: int, skipped: list[str]) -> str:
+    if not skipped:
+        return f"All {total} checks passed"
+    return f"{total - len(skipped)} passed · {len(skipped)} skipped ({', '.join(skipped)})"
+
+
 def _print_banner(steps: tuple[_Step, ...]) -> None:
     print(f"\n╔{'═' * (_VERIFY_WIDTH - 2)}╗", file=sys.stderr)
     print(
@@ -396,8 +429,12 @@ def run_verify(extra: list[str], *, unsafe: bool = False) -> int:
     devuelve su código de salida."""
     steps = _pipeline(extra, unsafe=unsafe)
     _print_banner(steps)
+    skipped: list[str] = []
     for number, step in enumerate(steps, start=1):
         _print_step_header(number, len(steps), step.name, step.description)
+        if _skipped(step):
+            skipped.append(step.name)
+            continue
         code = step.run()
         if code != 0:
             _fail(step.failure)
@@ -405,7 +442,7 @@ def run_verify(extra: list[str], *, unsafe: bool = False) -> int:
             return code
         _ok(step.success)
     print(f"\n  {'─' * _VERIFY_WIDTH}", file=sys.stderr)
-    print(f"  ✔  All {len(steps)} checks passed", file=sys.stderr)
+    _ok(_summary(len(steps), skipped))
     print(f"  {'─' * _VERIFY_WIDTH}\n", file=sys.stderr)
     return 0
 
