@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- docs: check the layers of each context with an import-linter contract
+
 ## 0.3.0
 
 - docs: the mcp-events extra and the auth change of the MCP client
