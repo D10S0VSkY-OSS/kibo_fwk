@@ -18,7 +18,7 @@ French, German and Portuguese.
 uv add "kibo-fwk[uvicorn]"        # or: pip install "kibo-fwk[uvicorn]"
 ```
 
-Available extras: `[uvicorn]`, `[a2a]`, `[mcp]`, `[mcp-sdk]`, `[agui]`,
+Available extras: `[uvicorn]`, `[a2a]`, `[mcp]`, `[mcp-events]`, `[mcp-sdk]`, `[agui]`,
 `[langfuse]`, `[instructor]`, `[memory]`, `[cache]`, `[resilience]`,
 `[hypercorn]`, `[deepeval]`, `[ragas]`, `[eval]`, `[guardrails]`, `[examples]`,
 `[all]`. See [Installation](https://docs.kibo-fwk.kiboup.com/install.html).

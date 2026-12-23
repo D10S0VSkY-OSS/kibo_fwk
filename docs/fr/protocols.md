@@ -193,6 +193,89 @@ transport : `mcp_server_stateful_sse_example.py`,
 `mcp_server_stateless_json_example.py` et leurs clients. Pour protéger le
 serveur MCP avec JWT : `mcp_jwt_verifier_from_env()` dans `kibo_fwk.oauth`.
 
+### Skills, prompts, ressources, événements et questions
+
+À partir de la 0.3, l'extra `mcp` fonctionne avec FastMCP 4 et la version
+2026-07-28 du protocole. En plus des outils, un serveur propose :
+
+| Quoi | Serveur | Client |
+|---|---|---|
+| Prompts | `@app.prompt()` | `list_prompts()`, `get_prompt(name, args)` |
+| Ressources | `@app.resource("uri")` | `list_resources()`, `read_resource(uri)` |
+| Skills | `app.add_skill(...)`, `app.add_skills_directory(path)` | `list_skills()`, `read_skill(uri)` |
+| Événements (extra `mcp-events`, expérimental) | `@app.event("name")`, `await app.emit(payload)` | `list_events()`, `subscribe_events(name)` |
+| Progression et logs | `ctx.report_progress(...)`, `ctx.info(...)` | `progress_handler=`, `log_handler=` |
+| Questions à l'utilisateur | `await ask(ctx, message, Model)` | `elicitation_handler=` |
+
+```python
+from pydantic import BaseModel
+
+from kibo_fwk import KiboFwkMcp
+from kibo_fwk.mcp import Context, InputRequired, ask
+
+app = KiboFwkMcp(name="Release desk")
+app.add_skill(
+    name="release-notes",
+    description="Write release notes from the merged changes.",
+    instructions="# Release notes\n\nGroup the changes by theme.\n",
+)
+
+
+@app.event("release.published")
+class ReleasePublished(BaseModel):
+    version: str
+    channel: str
+
+
+class Channel(BaseModel):
+    channel: str
+
+
+@app.tool()
+async def publish(version: str, ctx: Context) -> str | InputRequired:
+    answer = await ask(ctx, f"Which channel gets {version}?", Channel)
+    if isinstance(answer, InputRequired):
+        return answer
+    if answer.action != "accept":
+        return f"{version} not published"
+    await ctx.info(f"{version}: push the tag")
+    await ctx.report_progress(1, 1, "push the tag")
+    await app.emit(ReleasePublished(version=version, channel=answer.data.channel))
+    return f"{version} published to {answer.data.channel}"
+```
+
+```python
+async def choose(message, response_type, params, context):
+    return response_type(channel="stable")
+
+
+async with KiboFwkMcpClient(
+    url, api_key=key, elicitation_handler=choose, log_handler=show_log, progress_handler=show_progress
+) as client:
+    skill = await client.read_skill((await client.list_skills())[0].uri)
+    prompt = await client.get_prompt("announce", {"version": "1.4.0"})
+    result = await client.call_tool("publish", {"version": "1.4.0"})
+    async for event in client.subscribe_events("release.published"):
+        ...
+```
+
+```bash
+uv add "kibo-fwk[mcp-events]"
+uv run python examples/mcp_features_server.py
+KIBO_MCP_CLIENT_API_KEY=sk-mcp-demo uv run python examples/mcp_features_client.py
+```
+
+Avec le protocole 2026-07-28, un serveur ne peut pas envoyer de requête au
+milieu d'un appel : l'outil renvoie la question et le client le rappelle avec
+la réponse. `ask` s'en charge, et avec le protocole précédent il pose la
+question directement. Deux règles en découlent : le type de retour de l'outil
+inclut `InputRequired`, et le code placé avant `ask` s'exécute deux fois ;
+posez donc la question d'abord et agissez ensuite.
+
+Un serveur sans état ne garde aucune connexion ouverte : ses événements se
+lisent par interrogation périodique,
+`app.enable_events(push=False, poll_interval_ms=1000)`.
+
 ### Outils de soumission typés
 
 Quand un agent qui tourne dans un autre runtime termine une tâche, il vaut
@@ -256,6 +339,9 @@ l'utilise.
   `KIBO_A2A_RUN_URL` avec l'URL publique de l'hôte.
 - **MCP plante au démarrage de l'hôte** : n'appelez pas `attach_mcp` après
   `run()` ; le lifespan est fusionné au moment de l'attach.
+- **`ctx.elicit` échoue après le passage à la 0.3** : le protocole 2026-07-28
+  n'accepte pas de requêtes du serveur pendant un appel. Utilisez `ask` de
+  `kibo_fwk.mcp`, qui fonctionne avec les deux versions du protocole.
 - **`ImportError` à l'import d'un protocole** : l'extra manque (`[agui]`,
   `[a2a]`, `[mcp]`) ; le message contient la commande exacte.
 - **Hypercorn avec `reload=True` et des workers** : ne combinez pas les deux ;

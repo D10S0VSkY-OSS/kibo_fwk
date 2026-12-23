@@ -15,7 +15,7 @@ guardrails con NVIDIA NeMo. Incluye la CLI de calidad `kibo`.
 uv add "kibo-fwk[uvicorn]"        # o: pip install "kibo-fwk[uvicorn]"
 ```
 
-Extras disponibles: `[uvicorn]`, `[a2a]`, `[mcp]`, `[mcp-sdk]`, `[agui]`,
+Extras disponibles: `[uvicorn]`, `[a2a]`, `[mcp]`, `[mcp-events]`, `[mcp-sdk]`, `[agui]`,
 `[langfuse]`, `[instructor]`, `[memory]`, `[cache]`, `[resilience]`,
 `[hypercorn]`, `[deepeval]`, `[ragas]`, `[eval]`, `[guardrails]`, `[examples]`,
 `[all]`. Detalle en [la documentación](https://docs.kibo-fwk.kiboup.com/es/install.html).

@@ -198,6 +198,87 @@ Transport: `mcp_server_stateful_sse_example.py`,
 `mcp_server_stateless_json_example.py` und ihre Clients. Um den MCP-Server mit
 JWT zu schützen: `mcp_jwt_verifier_from_env()` in `kibo_fwk.oauth`.
 
+### Skills, Prompts, Ressourcen, Events und Fragen
+
+Ab 0.3 läuft das Extra `mcp` auf FastMCP 4 und der Protokollversion
+2026-07-28. Neben Tools bietet ein Server:
+
+| Was | Server | Client |
+|---|---|---|
+| Prompts | `@app.prompt()` | `list_prompts()`, `get_prompt(name, args)` |
+| Ressourcen | `@app.resource("uri")` | `list_resources()`, `read_resource(uri)` |
+| Skills | `app.add_skill(...)`, `app.add_skills_directory(path)` | `list_skills()`, `read_skill(uri)` |
+| Events (Extra `mcp-events`, experimentell) | `@app.event("name")`, `await app.emit(payload)` | `list_events()`, `subscribe_events(name)` |
+| Fortschritt und Logs | `ctx.report_progress(...)`, `ctx.info(...)` | `progress_handler=`, `log_handler=` |
+| Fragen an den Benutzer | `await ask(ctx, message, Model)` | `elicitation_handler=` |
+
+```python
+from pydantic import BaseModel
+
+from kibo_fwk import KiboFwkMcp
+from kibo_fwk.mcp import Context, InputRequired, ask
+
+app = KiboFwkMcp(name="Release desk")
+app.add_skill(
+    name="release-notes",
+    description="Write release notes from the merged changes.",
+    instructions="# Release notes\n\nGroup the changes by theme.\n",
+)
+
+
+@app.event("release.published")
+class ReleasePublished(BaseModel):
+    version: str
+    channel: str
+
+
+class Channel(BaseModel):
+    channel: str
+
+
+@app.tool()
+async def publish(version: str, ctx: Context) -> str | InputRequired:
+    answer = await ask(ctx, f"Which channel gets {version}?", Channel)
+    if isinstance(answer, InputRequired):
+        return answer
+    if answer.action != "accept":
+        return f"{version} not published"
+    await ctx.info(f"{version}: push the tag")
+    await ctx.report_progress(1, 1, "push the tag")
+    await app.emit(ReleasePublished(version=version, channel=answer.data.channel))
+    return f"{version} published to {answer.data.channel}"
+```
+
+```python
+async def choose(message, response_type, params, context):
+    return response_type(channel="stable")
+
+
+async with KiboFwkMcpClient(
+    url, api_key=key, elicitation_handler=choose, log_handler=show_log, progress_handler=show_progress
+) as client:
+    skill = await client.read_skill((await client.list_skills())[0].uri)
+    prompt = await client.get_prompt("announce", {"version": "1.4.0"})
+    result = await client.call_tool("publish", {"version": "1.4.0"})
+    async for event in client.subscribe_events("release.published"):
+        ...
+```
+
+```bash
+uv add "kibo-fwk[mcp-events]"
+uv run python examples/mcp_features_server.py
+KIBO_MCP_CLIENT_API_KEY=sk-mcp-demo uv run python examples/mcp_features_client.py
+```
+
+Im Protokoll 2026-07-28 kann ein Server mitten in einem Aufruf keine Anfrage
+senden: Das Tool gibt die Frage zurück, und der Client ruft es mit der Antwort
+erneut auf. `ask` übernimmt das, und im früheren Protokoll fragt es direkt.
+Daraus folgen zwei Regeln: Der Rückgabetyp des Tools enthält `InputRequired`,
+und der Code vor `ask` läuft zweimal; also erst fragen, dann handeln.
+
+Ein zustandsloser Server hält keine Verbindung offen, seine Events werden
+daher per Polling gelesen: `app.enable_events(push=False, poll_interval_ms=1000)`.
+
 ### Typisierte Submit-Tools
 
 Wenn ein Agent, der in einer anderen Runtime läuft, eine Aufgabe abschließt, ist
@@ -261,6 +342,9 @@ gespeichert; das nutzt der MCP-Autorisierungsserver.
   `KIBO_A2A_RUN_URL` auf die öffentliche URL des Hosts.
 - **MCP fällt beim Start des Hosts aus**: Rufe `attach_mcp` nicht nach `run()`
   auf; der Lifespan wird im Moment des Attach zusammengeführt.
+- **`ctx.elicit` schlägt nach dem Upgrade auf 0.3 fehl**: Das Protokoll
+  2026-07-28 kennt keine Anfragen des Servers während eines Aufrufs. Nutze
+  `ask` aus `kibo_fwk.mcp`; es funktioniert mit beiden Protokollversionen.
 - **`ImportError` beim Import eines Protokolls**: Das Extra fehlt (`[agui]`,
   `[a2a]`, `[mcp]`); die Meldung enthält den genauen Befehl.
 - **Hypercorn mit `reload=True` und Workern**: Kombiniere beides nicht; nutze

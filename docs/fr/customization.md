@@ -130,6 +130,7 @@ Ils se trouvent tous dans `examples/` et se lancent avec
 | MCP serveur et client | `examples/mcp_server_example.py`, `examples/mcp_client_example.py` | `[mcp]` |
 | MCP SSE avec état | `examples/mcp_server_stateful_sse_example.py`, `examples/mcp_client_stateful_sse_example.py` | `[mcp]` |
 | MCP JSON sans état | `examples/mcp_server_stateless_json_example.py`, `examples/mcp_client_stateless_json_example.py` | `[mcp]` |
+| MCP avec skills, prompts, événements et questions | `examples/mcp_features_server.py`, `examples/mcp_features_client.py` | `[mcp-events]` |
 | AG-UI serveur | `examples/agui_server_example.py` | `[agui]` |
 | AG-UI comme route dans FastAPI | `examples/agui_fastapi_route_example.py` | `[agui]` |
 | Frontend CopilotKit (Next.js) | `examples/copilotkit_ui/` | Node |

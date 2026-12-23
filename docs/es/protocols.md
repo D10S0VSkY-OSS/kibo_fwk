@@ -190,6 +190,88 @@ transporte: `mcp_server_stateful_sse_example.py`,
 `mcp_server_stateless_json_example.py` y sus clientes. Para proteger el
 servidor MCP con JWT: `mcp_jwt_verifier_from_env()` en `kibo_fwk.oauth`.
 
+### Skills, prompts, recursos, eventos y preguntas
+
+Desde la 0.3 el extra `mcp` funciona sobre FastMCP 4 y la versión 2026-07-28
+del protocolo. Además de herramientas, un servidor ofrece:
+
+| Qué | Servidor | Cliente |
+|---|---|---|
+| Prompts | `@app.prompt()` | `list_prompts()`, `get_prompt(name, args)` |
+| Recursos | `@app.resource("uri")` | `list_resources()`, `read_resource(uri)` |
+| Skills | `app.add_skill(...)`, `app.add_skills_directory(path)` | `list_skills()`, `read_skill(uri)` |
+| Eventos (extra `mcp-events`, experimental) | `@app.event("name")`, `await app.emit(payload)` | `list_events()`, `subscribe_events(name)` |
+| Progreso y logs | `ctx.report_progress(...)`, `ctx.info(...)` | `progress_handler=`, `log_handler=` |
+| Preguntas al usuario | `await ask(ctx, message, Model)` | `elicitation_handler=` |
+
+```python
+from pydantic import BaseModel
+
+from kibo_fwk import KiboFwkMcp
+from kibo_fwk.mcp import Context, InputRequired, ask
+
+app = KiboFwkMcp(name="Release desk")
+app.add_skill(
+    name="release-notes",
+    description="Write release notes from the merged changes.",
+    instructions="# Release notes\n\nGroup the changes by theme.\n",
+)
+
+
+@app.event("release.published")
+class ReleasePublished(BaseModel):
+    version: str
+    channel: str
+
+
+class Channel(BaseModel):
+    channel: str
+
+
+@app.tool()
+async def publish(version: str, ctx: Context) -> str | InputRequired:
+    answer = await ask(ctx, f"Which channel gets {version}?", Channel)
+    if isinstance(answer, InputRequired):
+        return answer
+    if answer.action != "accept":
+        return f"{version} not published"
+    await ctx.info(f"{version}: push the tag")
+    await ctx.report_progress(1, 1, "push the tag")
+    await app.emit(ReleasePublished(version=version, channel=answer.data.channel))
+    return f"{version} published to {answer.data.channel}"
+```
+
+```python
+async def choose(message, response_type, params, context):
+    return response_type(channel="stable")
+
+
+async with KiboFwkMcpClient(
+    url, api_key=key, elicitation_handler=choose, log_handler=show_log, progress_handler=show_progress
+) as client:
+    skill = await client.read_skill((await client.list_skills())[0].uri)
+    prompt = await client.get_prompt("announce", {"version": "1.4.0"})
+    result = await client.call_tool("publish", {"version": "1.4.0"})
+    async for event in client.subscribe_events("release.published"):
+        ...
+```
+
+```bash
+uv add "kibo-fwk[mcp-events]"
+uv run python examples/mcp_features_server.py
+KIBO_MCP_CLIENT_API_KEY=sk-mcp-demo uv run python examples/mcp_features_client.py
+```
+
+En el protocolo 2026-07-28 un servidor no puede enviar una petición en mitad
+de una llamada: la herramienta devuelve la pregunta y el cliente la vuelve a
+llamar con la respuesta. `ask` hace eso, y en el protocolo anterior pregunta
+directamente. De ahí salen dos reglas: el tipo de retorno de la herramienta
+incluye `InputRequired`, y el código anterior a `ask` se ejecuta dos veces, así
+que primero se pregunta y después se actúa.
+
+Un servidor sin estado no mantiene ninguna conexión abierta, así que sus
+eventos se leen por sondeo: `app.enable_events(push=False, poll_interval_ms=1000)`.
+
 ### Herramientas de envío tipadas
 
 Cuando un agente que corre en otro runtime termina una tarea, conviene que entregue el
@@ -247,6 +329,9 @@ Los tokens opacos se guardan por hash con `kibo_fwk.security.hash_token`
   `KIBO_A2A_RUN_URL` con la URL pública del host.
 - **El MCP se cae al arrancar el host**: no llames a `attach_mcp` después de
   `run()`; el lifespan se fusiona en el momento del attach.
+- **`ctx.elicit` falla al subir a la 0.3**: el protocolo 2026-07-28 no admite
+  peticiones del servidor durante una llamada. Usa `ask` de `kibo_fwk.mcp`, que
+  funciona en las dos versiones del protocolo.
 - **`ImportError` al importar un protocolo**: falta el extra (`[agui]`,
   `[a2a]`, `[mcp]`); el mensaje incluye el comando exacto.
 - **Hypercorn con `reload=True` y workers**: no combines ambos; usa `reload`

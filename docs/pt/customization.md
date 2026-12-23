@@ -125,6 +125,7 @@ inicia cada servidor da tabela e verifica o `/ping`.
 | MCP servidor e cliente | `examples/mcp_server_example.py`, `examples/mcp_client_example.py` | `[mcp]` |
 | MCP SSE com estado | `examples/mcp_server_stateful_sse_example.py`, `examples/mcp_client_stateful_sse_example.py` | `[mcp]` |
 | MCP JSON sem estado | `examples/mcp_server_stateless_json_example.py`, `examples/mcp_client_stateless_json_example.py` | `[mcp]` |
+| MCP com skills, prompts, eventos e perguntas | `examples/mcp_features_server.py`, `examples/mcp_features_client.py` | `[mcp-events]` |
 | AG-UI servidor | `examples/agui_server_example.py` | `[agui]` |
 | AG-UI como rota em FastAPI | `examples/agui_fastapi_route_example.py` | `[agui]` |
 | Frontend CopilotKit (Next.js) | `examples/copilotkit_ui/` | Node |
