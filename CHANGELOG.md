@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- docs: the mcp-events extra and the auth change of the MCP client
+- fix(eval): run deepeval_evaluate on deepeval 4
+- docs: skills, prompts, events and questions over MCP, in five languages
+- feat(mcp)!: FastMCP 4 with skills, events and questions on both protocol versions
+
 ## 0.2.3
 
 - fix(verify): report unconfigured steps as skipped instead of passed
