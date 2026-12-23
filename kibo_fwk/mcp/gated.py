@@ -1,4 +1,4 @@
-"""A FastMCP server (official ``mcp`` SDK) whose tool list depends on the caller.
+"""An MCP server (official ``mcp`` SDK 2, ``MCPServer``) whose tool list depends on the caller.
 
 Each gated tool has a gate, asked on every listing; a gate that says no or
 fails hides the tool (fail-closed). Hiding is not the enforcement: each gated
@@ -16,7 +16,8 @@ from collections.abc import Awaitable, Callable, Mapping
 from typing import Any
 
 try:
-    from mcp.server.fastmcp import FastMCP
+    # MCP SDK 2 renamed its FastMCP class to MCPServer.
+    from mcp.server.mcpserver import MCPServer as FastMCP
 except ModuleNotFoundError as error:  # pragma: no cover - exercised by import test
     raise ImportError(
         "kibo_fwk.mcp.gated requires the official MCP SDK. "

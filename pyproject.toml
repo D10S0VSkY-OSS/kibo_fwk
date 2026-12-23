@@ -20,40 +20,42 @@ classifiers = [
 ]
 dependencies = [
     "fastapi>=0.115.2,<1.0",
-    "httpx==0.28.1",
+    "httpx==0.29.0",
     "wsproto==1.3.2",
     "cryptography>=50.0.0",
     "pydantic>=2.12,<3",
     "pydantic-settings>=2.12,<3",
     "python-multipart>=0.0.31",
     "detect-secrets==1.5.0",
-    "tenacity==9.1.4",
+    "tenacity==9.2.1",
 ]
 
 [project.optional-dependencies]
-a2a = ["a2a-sdk[http-server]==1.3.1"]
-mcp = ["fastmcp>=3.4.10,<4"]
+a2a = ["a2a-sdk[http-server]==1.4.1"]
+mcp = ["fastmcp>=4.2.11,<5"]
+# MCP Events extension (SEP-3415): experimental, released in step with fastmcp.
+mcp-events = ["fastmcp[events]>=4.2.11,<5"]
 # Only the official MCP SDK (low-level servers such as GatedFastMCP), without fastmcp.
-mcp-sdk = ["mcp>=1.25"]
-agui = ["ag-ui-protocol==0.1.18"]
+mcp-sdk = ["mcp>=2,<3"]
+agui = ["ag-ui-protocol==1.0.0"]
 # NOTE: the CopilotKit *Python* SDK (`copilotkit`) is intentionally NOT an extra
 # here. CopilotKit consumes the native AG-UI endpoint via its Node CopilotRuntime
 # + HttpAgent (see examples/copilotkit_ui/), so no Python dependency is needed.
-langfuse = ["langfuse==4.0.6"]
-instructor = ["instructor==1.15.1"]
+langfuse = ["langfuse==5.3.0"]
+instructor = ["instructor==1.18.0"]
 memory = ["mem0ai==1.0.10"]
 cache = ["aiocache[redis]==0.12.3"]
-resilience = ["redis==8.1.0"]
-uvicorn = ["uvicorn==0.42.0"]
+resilience = ["redis==8.2.1"]
+uvicorn = ["uvicorn==0.58.0"]
 hypercorn = ["hypercorn==0.18.0"]
-deepeval = ["deepeval==3.9.5"]
+deepeval = ["deepeval==4.3.7"]
 ragas = ["ragas==0.4.4"]
-eval = ["deepeval==3.9.5", "ragas==0.4.4"]
-guardrails = ["nemoguardrails==0.25.0", "langchain-openai==1.1.14"]
-all = ["a2a-sdk[http-server]==1.3.1", "fastmcp>=3.4.10,<4", "mcp>=1.25", "ag-ui-protocol==0.1.18", "langfuse==4.0.6", "instructor==1.15.1", "mem0ai==1.0.10", "aiocache[redis]==0.12.3", "uvicorn==0.42.0", "hypercorn==0.18.0", "deepeval==3.9.5", "ragas==0.4.4", "nemoguardrails==0.25.0", "langchain-openai==1.1.14"]
+eval = ["deepeval==4.3.7", "ragas==0.4.4"]
+guardrails = ["nemoguardrails==0.25.0", "langchain-openai==1.8.11"]
+all = ["a2a-sdk[http-server]==1.4.1", "fastmcp[events]>=4.2.11,<5", "mcp>=2,<3", "ag-ui-protocol==1.0.0", "langfuse==5.3.0", "instructor==1.18.0", "mem0ai==1.0.10", "aiocache[redis]==0.12.3", "uvicorn==0.58.0", "hypercorn==0.18.0", "deepeval==4.3.7", "ragas==0.4.4", "nemoguardrails==0.25.0", "langchain-openai==1.8.11"]
 examples = [
-    "langgraph==1.2.25",
-    "langchain-openai==1.1.14",
+    "langgraph==1.3.6",
+    "langchain-openai==1.8.11",
 ]
 [project.urls]
 Homepage = "https://github.com/D10S0VSkY-OSS/kibo_fwk"
@@ -209,14 +211,14 @@ debt = [
 [dependency-groups]
 # Incluye los extras que el código tipado importa (ty los resuelve en el venv).
 dev = [
-    "fastmcp>=3.4.10,<4",
-    "uvicorn==0.42.0",
-    "pytest==9.0.3",
-    "pytest-asyncio==1.3.0",
+    "fastmcp[events]>=4.2.11,<5",
+    "uvicorn==0.58.0",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
     "pytest-cov==7.1.0",
     "ruff==0.15.9",
     "ty==0.0.28",
-    "import-linter==2.3",
+    "import-linter==2.18",
 ]
 
 [tool.hatch.build.targets.wheel]

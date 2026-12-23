@@ -54,6 +54,7 @@ except ModuleNotFoundError as exc:
     ) from exc
 
 from kibo_fwk.mcp.config import McpServerConfig
+from kibo_fwk.mcp.features import McpFeatures
 from kibo_fwk.mcp.schema import McpServerParams
 from kibo_fwk.shared.logger import create_logger
 from kibo_fwk.shared.banner import print_banner
@@ -64,10 +65,10 @@ from kibo_fwk.shared.middleware import ApiKeyMiddleware
 __all__ = ["KiboFwkMcp"]
 
 
-class KiboFwkMcp:
+class KiboFwkMcp(McpFeatures):
     """MCP server wrapper around FastMCP.
 
-    Delegates tool/resource/prompt registration to the underlying FastMCP instance.
+    Tools, resources and prompts delegate to FastMCP; skills and events are in ``McpFeatures``.
 
     Security:
         Pass an ``auth`` provider to enable authentication. FastMCP supports:
@@ -214,8 +215,8 @@ class KiboFwkMcp:
         cert_manager = _resolve_mtls(mtls)
         mtls_banner = ""
         if cert_manager is not None:
-            ssl_kwargs = cert_manager.server_ssl_kwargs()
-            kwargs.update(ssl_kwargs)
+            # FastMCP 4 takes the uvicorn TLS options in ``uvicorn_config``.
+            kwargs.setdefault("uvicorn_config", {}).update(cert_manager.server_ssl_kwargs())
             mtls_banner = str(cert_manager.certs_dir)
 
         if show_banner:
@@ -226,8 +227,7 @@ class KiboFwkMcp:
         self.logger.info("Server ready at %s (transport=%s)", base_url, transport)
         self._log_tools()
 
-        # Merge middleware: ApiKeyMiddleware first (auth runs early),
-        # then any user-provided middleware from kwargs.
+        # ApiKeyMiddleware first (auth runs early), then the middleware from kwargs.
         middleware_list: list = []
         if self._api_keys:
             middleware_list.append(Middleware(ApiKeyMiddleware, api_keys=self._api_keys))

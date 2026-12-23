@@ -6,7 +6,7 @@ import asyncio
 from typing import Any, Dict, List, Optional, Union
 
 try:
-    import httpx
+    import httpx2 as httpx
     from fastmcp.client import Client as FastMCPClient
 except ModuleNotFoundError as exc:
     raise ImportError(
@@ -15,6 +15,7 @@ except ModuleNotFoundError as exc:
         "(or pip install 'kibo_fwk[mcp]')."
     ) from exc
 
+from kibo_fwk.mcp.client_features import McpClientFeatures, client_extensions
 from kibo_fwk.mcp.config import McpClientConfig
 from kibo_fwk.shared.logger import create_logger
 from kibo_fwk.shared.tls import CertManager, MTLSConfig
@@ -26,7 +27,7 @@ DEFAULT_API_KEY_HEADER = "X-API-Key"
 
 
 class _ApiKeyAuth(httpx.Auth):
-    """httpx.Auth that injects the API key into a configurable header."""
+    """Injects the API key into a configurable header (httpx2, as FastMCP 4 uses)."""
 
     def __init__(self, api_key: str, header: str = DEFAULT_API_KEY_HEADER):
         self._api_key = api_key
@@ -37,14 +38,14 @@ class _ApiKeyAuth(httpx.Auth):
         yield request
 
 
-class KiboFwkMcpClient:
+class KiboFwkMcpClient(McpClientFeatures):
     """Client for MCP servers.
 
     Security:
         Pass ``auth`` to authenticate with the MCP server:
         - A string is treated as a Bearer token
         - ``"oauth"`` triggers the FastMCP OAuth PKCE flow (browser-based)
-        - An ``httpx.Auth`` instance for custom auth
+        - An ``httpx2.Auth`` instance for custom auth
 
         Pass ``api_key`` for header-based key auth. The header defaults to
         ``X-API-Key``; set ``api_key_header="X-Kibo-Api-Key"`` to talk to Kibo
@@ -64,6 +65,11 @@ class KiboFwkMcpClient:
         api_key_header: str = DEFAULT_API_KEY_HEADER,
         mtls: Union[bool, MTLSConfig, CertManager] = False,
         config: Optional[McpClientConfig] = None,
+        elicitation_handler: Optional[Any] = None,
+        log_handler: Optional[Any] = None,
+        progress_handler: Optional[Any] = None,
+        extensions: Optional[List[Any]] = None,
+        **client_kwargs: Any,
     ):
         cfg = config or McpClientConfig()
         self._url = url or cfg.url
@@ -80,23 +86,28 @@ class KiboFwkMcpClient:
             self._auth = auth
 
         self._mtls = mtls
+        handlers = {
+            "elicitation_handler": elicitation_handler,
+            "log_handler": log_handler,
+            "progress_handler": progress_handler,
+        }
+        self._client_kwargs: Dict[str, Any] = {
+            **client_kwargs,
+            **{name: handler for name, handler in handlers.items() if handler is not None},
+            "extensions": client_extensions(extensions),
+        }
         self._client: Optional[FastMCPClient] = None
-        self._external_httpx_client: Optional[httpx.AsyncClient] = None
 
     async def __aenter__(self):
         from kibo_fwk.shared.tls import _resolve_mtls
 
-        # Prepare optional mTLS HTTP client
+        client_kwargs: Dict[str, Any] = dict(self._client_kwargs)
         cert_manager = await asyncio.to_thread(_resolve_mtls, self._mtls)
         if cert_manager is not None:
-            ssl_kwargs = cert_manager.client_ssl_kwargs()
-            self._external_httpx_client = httpx.AsyncClient(**ssl_kwargs)
-        # Build FastMCP client
-        client_kwargs: Dict[str, Any] = {}
+            # FastMCP 4 takes the TLS context itself: {"verify": ssl.SSLContext}.
+            client_kwargs.update(cert_manager.client_ssl_kwargs())
         if self._auth is not None:
             client_kwargs["auth"] = self._auth
-        if self._external_httpx_client is not None:
-            client_kwargs["client"] = self._external_httpx_client
         self._client = FastMCPClient(self._url, **client_kwargs)
         # Enter underlying client context if it supports it
         enter = getattr(self._client, "__aenter__", None)
@@ -112,11 +123,6 @@ class KiboFwkMcpClient:
                     await exit_(*args)
         finally:
             self._client = None
-            if self._external_httpx_client is not None:
-                try:
-                    await self._external_httpx_client.aclose()
-                finally:
-                    self._external_httpx_client = None
 
     def _ensure_connected(self) -> FastMCPClient:
         """Return the underlying client or raise if not connected."""
@@ -135,7 +141,9 @@ class KiboFwkMcpClient:
         client = self._ensure_connected()
         return await client.list_tools()
 
-    async def call_tool(self, name: str, arguments: Optional[Dict[str, Any]] = None) -> Any:
-        """Call a tool by name with arguments."""
+    async def call_tool(
+        self, name: str, arguments: Optional[Dict[str, Any]] = None, **kwargs: Any
+    ) -> Any:
+        """Call a tool by name with arguments; ``kwargs`` go to FastMCP (``timeout``...)."""
         client = self._ensure_connected()
-        return await client.call_tool(name, arguments or {})
+        return await client.call_tool(name, arguments or {}, **kwargs)

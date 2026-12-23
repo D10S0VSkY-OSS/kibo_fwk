@@ -22,7 +22,7 @@ async def test_every_constructor_form_answers_a_client(app: KiboFwkMcp) -> None:
         return f"Answer to: {question}"
 
     async with Client(app._mcp) as client:
-        assert client.initialize_result.serverInfo.name == "tools"
+        assert client.server_info.name == "tools"
         assert (await client.call_tool("ask", {"question": "hi"})).data == "Answer to: hi"
 
 
@@ -53,3 +53,13 @@ def test_startup_log_names_the_tools(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _ask(question: str) -> str:
     return question
+
+
+def test_mtls_reaches_uvicorn_through_fastmcp(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    from kibo_fwk.shared.tls import MTLSConfig
+
+    app, seen = KiboFwkMcp("tools"), {}
+    monkeypatch.setattr(app._mcp, "run", lambda **kwargs: seen.update(kwargs))
+    app.run(mtls=MTLSConfig(certs_dir=tmp_path), show_banner=False)
+    assert set(seen["uvicorn_config"]) >= {"ssl_certfile", "ssl_keyfile", "ssl_ca_certs"}
+    assert "ssl_certfile" not in seen

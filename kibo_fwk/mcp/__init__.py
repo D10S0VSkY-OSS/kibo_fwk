@@ -26,6 +26,9 @@ __all__ = [
 try:
     from kibo_fwk.mcp.server import KiboFwkMcp
     from kibo_fwk.mcp.client import KiboFwkMcpClient
+    from fastmcp import Context
+    from kibo_fwk.mcp.elicitation import InputRequired, ask
+    from fastmcp.skills import Skill
     from fastmcp.server.transforms.search import (
         BM25SearchTransform,
         RegexSearchTransform,
@@ -35,6 +38,10 @@ try:
         [
             "KiboFwkMcp",
             "KiboFwkMcpClient",
+            "Context",
+            "InputRequired",
+            "ask",
+            "Skill",
             "BM25SearchTransform",
             "RegexSearchTransform",
         ]
