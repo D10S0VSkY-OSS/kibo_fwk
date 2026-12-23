@@ -315,6 +315,48 @@ In a product with bounded contexts, one `layers` contract per context
 (`infrastructure` → `application` → `domain`) and one `forbidden` contract
 between contexts keep the architecture that screams the business.
 
+### Layers: the domain imports nothing from outside
+
+A `layers` contract checks that the dependencies of each bounded context point
+inward. The order of the list is the rule: it goes from the outermost layer to
+the innermost, and each layer may import only the ones after it. So
+`infrastructure` may import `application` and `domain`, `application` only
+`domain`, and `domain` neither of them.
+
+```toml
+[tool.importlinter]
+root_package = "myapp"
+include_external_packages = true     # needed to forbid third-party packages
+
+[[tool.importlinter.contracts]]
+name = "Layers point inward"
+type = "layers"
+layers = ["infrastructure", "application", "domain"]   # outermost first
+containers = ["myapp.billing", "myapp.identity"]       # one bounded context each
+
+[[tool.importlinter.contracts]]
+name = "The domain knows no framework"
+type = "forbidden"
+source_modules = ["myapp.billing.domain", "myapp.identity.domain"]
+forbidden_modules = ["fastapi", "sqlalchemy", "httpx"]
+```
+
+The second contract covers what the first cannot see: a third-party package is
+not a layer, so `forbidden` keeps web frameworks, ORMs and HTTP clients out of
+the domain. Add every new context to `containers` and to `source_modules`; a
+context that is not listed is not checked.
+
+To confirm that the contract protects a context, break it on purpose: import
+`infrastructure` from a file in `domain` and run `uv run lint-imports` (or
+`uv run kibo verify`). It must fail like this; if it passes, the contract is
+not looking at that context.
+
+```text
+myapp.billing.domain is not allowed to import myapp.billing.infrastructure:
+- myapp.billing.domain.invoice -> myapp.billing.infrastructure.routes (l.2)
+Contracts: 1 kept, 1 broken.
+```
+
 ## Recommended workflow
 
 ```bash

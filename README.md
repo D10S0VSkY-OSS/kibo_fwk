@@ -59,6 +59,23 @@ uv run kibo security        # ruff S (bandit), Semgrep and pip-audit
 uv run kibo ratchet         # the coverage threshold can only go up
 ```
 
+## Architecture: layers that are checked
+
+`kibo verify` runs [import-linter](https://import-linter.readthedocs.io/) when
+`pyproject.toml` declares contracts. A `layers` contract keeps the dependencies
+of each bounded context pointing inward; the list goes from the outermost layer
+to the innermost, and each layer may import only the ones after it:
+
+```toml
+[[tool.importlinter.contracts]]
+name = "Layers point inward"
+type = "layers"
+layers = ["infrastructure", "application", "domain"]
+containers = ["myapp.billing", "myapp.identity"]
+```
+
+See [Layers](https://docs.kibo-fwk.kiboup.com/cli.html) for the full example and how to confirm that it protects a context.
+
 ## Documentation
 
 | Chapter | Contents |

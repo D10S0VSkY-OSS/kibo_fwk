@@ -322,6 +322,48 @@ In einem Produkt mit Bounded Contexts halten ein `layers`-Vertrag pro Context
 zwischen den Contexts die Architektur aufrecht, die das Business ausruft
 (screaming architecture).
 
+### Schichten: Die Domäne importiert nichts von außen
+
+Ein `layers`-Vertrag prüft, dass die Abhängigkeiten jedes Kontexts nach innen
+zeigen. Die Reihenfolge der Liste ist die Regel: Sie geht von der äußersten zur
+innersten Schicht, und jede Schicht darf nur die nachfolgenden importieren.
+`infrastructure` darf also `application` und `domain` importieren,
+`application` nur `domain`, und `domain` keine von beiden.
+
+```toml
+[tool.importlinter]
+root_package = "myapp"
+include_external_packages = true     # nötig, um Fremdpakete zu verbieten
+
+[[tool.importlinter.contracts]]
+name = "Layers point inward"
+type = "layers"
+layers = ["infrastructure", "application", "domain"]   # die äußerste zuerst
+containers = ["myapp.billing", "myapp.identity"]       # je ein Kontext
+
+[[tool.importlinter.contracts]]
+name = "The domain knows no framework"
+type = "forbidden"
+source_modules = ["myapp.billing.domain", "myapp.identity.domain"]
+forbidden_modules = ["fastapi", "sqlalchemy", "httpx"]
+```
+
+Der zweite Vertrag deckt ab, was der erste nicht sieht: Ein Fremdpaket ist keine
+Schicht, daher hält `forbidden` Web-Frameworks, ORMs und HTTP-Clients aus der
+Domäne heraus. Trage jeden neuen Kontext in `containers` und `source_modules`
+ein; ein Kontext, der nicht in der Liste steht, wird nicht geprüft.
+
+Um zu bestätigen, dass der Vertrag einen Kontext schützt, brich ihn absichtlich:
+Importiere `infrastructure` aus einer Datei in `domain` und führe
+`uv run lint-imports` (oder `uv run kibo verify`) aus. Es muss so fehlschlagen;
+läuft es durch, betrachtet der Vertrag diesen Kontext nicht.
+
+```text
+myapp.billing.domain is not allowed to import myapp.billing.infrastructure:
+- myapp.billing.domain.invoice -> myapp.billing.infrastructure.routes (l.2)
+Contracts: 1 kept, 1 broken.
+```
+
 ## Empfohlener Ablauf
 
 ```bash

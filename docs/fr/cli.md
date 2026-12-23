@@ -322,6 +322,48 @@ Dans un produit organisé en bounded contexts, un contrat `layers` par contexte
 (`infrastructure` → `application` → `domain`) et un contrat `forbidden` entre
 contextes maintiennent une architecture qui exprime le métier.
 
+### Couches : le domaine n'importe rien de l'extérieur
+
+Un contrat `layers` vérifie que les dépendances de chaque contexte pointent
+vers l'intérieur. L'ordre de la liste est la règle : elle va de la couche la
+plus externe à la plus interne, et chaque couche ne peut importer que celles
+qui la suivent. Ainsi, `infrastructure` peut importer `application` et
+`domain`, `application` seulement `domain`, et `domain` aucune des deux.
+
+```toml
+[tool.importlinter]
+root_package = "myapp"
+include_external_packages = true     # nécessaire pour interdire des paquets tiers
+
+[[tool.importlinter.contracts]]
+name = "Layers point inward"
+type = "layers"
+layers = ["infrastructure", "application", "domain"]   # la plus externe d'abord
+containers = ["myapp.billing", "myapp.identity"]       # un contexte chacun
+
+[[tool.importlinter.contracts]]
+name = "The domain knows no framework"
+type = "forbidden"
+source_modules = ["myapp.billing.domain", "myapp.identity.domain"]
+forbidden_modules = ["fastapi", "sqlalchemy", "httpx"]
+```
+
+Le second contrat couvre ce que le premier ne voit pas : un paquet tiers n'est
+pas une couche, donc `forbidden` garde hors du domaine les frameworks web, les
+ORM et les clients HTTP. Ajoutez chaque nouveau contexte à `containers` et à
+`source_modules` ; un contexte absent de la liste n'est pas vérifié.
+
+Pour confirmer que le contrat protège un contexte, cassez-le exprès : importez
+`infrastructure` depuis un fichier de `domain` et lancez `uv run lint-imports`
+(ou `uv run kibo verify`). Il doit échouer ainsi ; s'il passe, le contrat ne
+regarde pas ce contexte.
+
+```text
+myapp.billing.domain is not allowed to import myapp.billing.infrastructure:
+- myapp.billing.domain.invoice -> myapp.billing.infrastructure.routes (l.2)
+Contracts: 1 kept, 1 broken.
+```
+
 ## Flux recommandé
 
 ```bash

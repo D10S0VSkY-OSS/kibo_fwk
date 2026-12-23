@@ -56,6 +56,23 @@ uv run kibo security        # ruff S (bandit), Semgrep y pip-audit
 uv run kibo ratchet         # el umbral de cobertura solo puede subir
 ```
 
+## Arquitectura: capas que se comprueban
+
+`kibo verify` ejecuta [import-linter](https://import-linter.readthedocs.io/)
+cuando el `pyproject.toml` declara contratos. Un contrato `layers` mantiene las
+dependencias de cada contexto apuntando hacia dentro; la lista va de la capa más
+externa a la más interna, y cada capa solo puede importar las que tiene después:
+
+```toml
+[[tool.importlinter.contracts]]
+name = "Layers point inward"
+type = "layers"
+layers = ["infrastructure", "application", "domain"]
+containers = ["myapp.billing", "myapp.identity"]
+```
+
+El ejemplo completo y cómo confirmar que protege un contexto están en [Capas](https://docs.kibo-fwk.kiboup.com/es/cli.html).
+
 ## Documentación
 
 En <https://docs.kibo-fwk.kiboup.com/es/>.
