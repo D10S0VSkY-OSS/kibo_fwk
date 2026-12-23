@@ -309,9 +309,9 @@ def deepeval_evaluate(
         from deepeval.config.settings import get_settings  # lazy: optional dep
 
         _settings = get_settings()
-        _saved_api_key = _settings.API_KEY
-        _settings.API_KEY = None
         _settings.CONFIDENT_API_KEY = None
+        _saved_api_key = _settings.API_KEY  # deepeval 4 dropped it: the except skips it
+        _settings.API_KEY = None
     except Exception:
         pass
 
@@ -327,8 +327,8 @@ def deepeval_evaluate(
             call_kwargs["print_results"] = print_results
         raw = cast(Any, _deepeval_evaluate)(**call_kwargs)
     finally:
-        if _settings is not None:
-            _settings.API_KEY = _saved_api_key
+        if hasattr(_settings, "API_KEY"):
+            cast(Any, _settings).API_KEY = _saved_api_key
     # Normalise across deepeval versions so callers always get a flat
     # list of TestResult objects (each with .success / .metrics_data).
     #  • deepeval <3  → returns List[TestResult]
