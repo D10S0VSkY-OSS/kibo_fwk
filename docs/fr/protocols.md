@@ -339,6 +339,9 @@ l'utilise.
   `KIBO_A2A_RUN_URL` avec l'URL publique de l'hôte.
 - **MCP plante au démarrage de l'hôte** : n'appelez pas `attach_mcp` après
   `run()` ; le lifespan est fusionné au moment de l'attach.
+- **Un `auth=` personnalisé est refusé après le passage à la 0.3** : le client
+  MCP de FastMCP 4 utilise `httpx2`. Dérivez la classe de `httpx2.Auth` ;
+  `api_key=` et un jeton bearer sous forme de chaîne ne changent pas.
 - **`ctx.elicit` échoue après le passage à la 0.3** : le protocole 2026-07-28
   n'accepte pas de requêtes du serveur pendant un appel. Utilisez `ask` de
   `kibo_fwk.mcp`, qui fonctionne avec les deux versions du protocole.

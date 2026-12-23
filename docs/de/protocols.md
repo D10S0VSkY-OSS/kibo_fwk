@@ -342,6 +342,9 @@ gespeichert; das nutzt der MCP-Autorisierungsserver.
   `KIBO_A2A_RUN_URL` auf die öffentliche URL des Hosts.
 - **MCP fällt beim Start des Hosts aus**: Rufe `attach_mcp` nicht nach `run()`
   auf; der Lifespan wird im Moment des Attach zusammengeführt.
+- **Ein eigenes `auth=` wird nach dem Upgrade auf 0.3 abgelehnt**: Der
+  MCP-Client von FastMCP 4 nutzt `httpx2`. Leite die Klasse von `httpx2.Auth`
+  ab; `api_key=` und ein Bearer-Token als String bleiben unverändert.
 - **`ctx.elicit` schlägt nach dem Upgrade auf 0.3 fehl**: Das Protokoll
   2026-07-28 kennt keine Anfragen des Servers während eines Aufrufs. Nutze
   `ask` aus `kibo_fwk.mcp`; es funktioniert mit beiden Protokollversionen.

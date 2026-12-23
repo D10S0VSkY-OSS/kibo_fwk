@@ -329,6 +329,9 @@ Los tokens opacos se guardan por hash con `kibo_fwk.security.hash_token`
   `KIBO_A2A_RUN_URL` con la URL pública del host.
 - **El MCP se cae al arrancar el host**: no llames a `attach_mcp` después de
   `run()`; el lifespan se fusiona en el momento del attach.
+- **Un `auth=` propio se rechaza al subir a la 0.3**: el cliente MCP de
+  FastMCP 4 usa `httpx2`. Deriva la clase de `httpx2.Auth`; `api_key=` y un
+  token bearer como cadena no cambian.
 - **`ctx.elicit` falla al subir a la 0.3**: el protocolo 2026-07-28 no admite
   peticiones del servidor durante una llamada. Usa `ask` de `kibo_fwk.mcp`, que
   funciona en las dos versiones del protocolo.

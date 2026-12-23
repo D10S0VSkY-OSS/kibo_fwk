@@ -32,6 +32,7 @@ uv add --group dev pytest pytest-asyncio pytest-cov ruff ty import-linter
 ```bash
 uv add "kibo-fwk[uvicorn]"                    # default ASGI server
 uv add "kibo-fwk[a2a]" "kibo-fwk[mcp]" "kibo-fwk[agui]"   # protocols
+uv add "kibo-fwk[mcp-events]"                 # MCP with events (experimental)
 uv add "kibo-fwk[langfuse]" "kibo-fwk[instructor]" "kibo-fwk[memory]"
 uv add "kibo-fwk[cache]" "kibo-fwk[resilience]" "kibo-fwk[hypercorn]"
 uv add "kibo-fwk[deepeval]" "kibo-fwk[ragas]" "kibo-fwk[eval]"   # eval = both
