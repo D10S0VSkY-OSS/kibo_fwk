@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- fix!: close authentication gaps and repair evaluation, guardrails and examples (#5)
+
 ## 0.3.3
 
 - fix: A2A installed on its own, and logs and events behind a proxy (#4)
