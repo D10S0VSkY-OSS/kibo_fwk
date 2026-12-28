@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- chore: refresh line numbers of the secrets baseline
+- fix: failures that the docs only warned about (#3)
+
 ## 0.3.1
 
 - docs: check the layers of each context with an import-linter contract
