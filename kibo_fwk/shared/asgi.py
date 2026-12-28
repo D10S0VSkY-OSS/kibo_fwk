@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 
-class _EndpointFilter(logging.Filter):
+class EndpointFilter(logging.Filter):
     """Suppress access log lines matching any of the excluded paths."""
 
     def __init__(self, exclude: list[str]) -> None:
@@ -34,16 +34,14 @@ class _EndpointFilter(logging.Filter):
         return not any(path in msg for path in self._exclude)
 
 
-def _build_filtered_access_logger(exclude: list[str]) -> logging.Logger:
-    """Return a logger that drops access log lines for excluded endpoints."""
-    logger = logging.getLogger("hypercorn.access.filtered")
-    logger.setLevel(logging.INFO)
-    if not logger.handlers:
-        handler = logging.StreamHandler()
-        handler.addFilter(_EndpointFilter(exclude))
-        logger.addHandler(handler)
-    logger.propagate = False
-    return logger
+def _uvicorn_log_config(exclude: list[str]) -> Dict[str, Any]:
+    """Uvicorn hands this to every worker; a filter added here would stay in the parent."""
+    return {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "filters": {"exclude": {"()": EndpointFilter, "exclude": exclude}},
+        "loggers": {"uvicorn.access": {"filters": ["exclude"]}},
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -93,8 +91,7 @@ def _run_uvicorn(
     }
 
     if access_log_exclude:
-        uv_access_logger = logging.getLogger("uvicorn.access")
-        uv_access_logger.addFilter(_EndpointFilter(access_log_exclude))
+        config["log_config"] = _uvicorn_log_config(access_log_exclude)
 
     # Optional entries — added only when meaningful
     optionals: Dict[str, Any] = {
@@ -128,13 +125,14 @@ def _run_hypercorn(
 
     access_log_exclude: list[str] = extra.pop("access_log_exclude", [])
 
-    config = Config()
+    config: Any = Config()
     config.bind = [f"{host}:{port}"]
-    # shortcut: worker processes log every endpoint, the filter does not reach them.
-    if access_log_exclude and not (reload or workers > 1):
-        config.accesslog = _build_filtered_access_logger(access_log_exclude)
-    else:
-        config.accesslog = "-"
+    config.accesslog = "-"
+    if access_log_exclude:
+        from kibo_fwk.shared.hypercorn_log import FilteredLogger
+
+        config.access_log_exclude = access_log_exclude
+        config.logger_class = FilteredLogger
     config.loglevel = "debug" if debug else "info"
 
     # Translate uvicorn-style SSL kwargs → hypercorn Config via mapping table

@@ -325,7 +325,9 @@ Os tokens opacos são armazenados por hash com `kibo_fwk.security.hash_token`
 
 - **O CopilotKit não recebe eventos**: o runtime Node deve apontar para o endpoint
   AG-UI (`POST /` ou o `path` do `add_agui_route`) e enviar a API key. Se a chave
-  faltar ou não for válida, o log do servidor informa.
+  faltar ou não for válida, o log do servidor informa. Se a resposta chegar de uma
+  vez atrás do nginx com gzip, envie `X-Accel-Buffering: no` também na rota do
+  runtime, como faz o `examples/copilotkit_ui`.
 - **O Agent Card aponta para `localhost`**: o servidor não tem como saber o seu
   endereço público. Defina `KIBO_A2A_RUN_URL` com a URL pública do host; o caminho
   do `attach_a2a` é acrescentado. Ao iniciar, um aviso lembra disso.

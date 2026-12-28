@@ -334,7 +334,9 @@ l'utilise.
 
 - **CopilotKit ne reçoit pas d'événements** : le runtime Node doit pointer vers
   l'endpoint AG-UI (`POST /` ou le `path` de `add_agui_route`) et envoyer la clé
-  d'API. Si la clé manque ou n'est pas valide, le log du serveur l'indique.
+  d'API. Si la clé manque ou n'est pas valide, le log du serveur l'indique. Si la
+  réponse arrive d'un coup derrière nginx avec gzip, envoyez aussi
+  `X-Accel-Buffering: no` depuis la route du runtime, comme `examples/copilotkit_ui`.
 - **L'Agent Card pointe vers `localhost`** : le serveur ne peut pas connaître son
   adresse publique. Fixez `KIBO_A2A_RUN_URL` avec l'URL publique de l'hôte ; le
   chemin de `attach_a2a` y est ajouté. Au démarrage, un avertissement le rappelle.
