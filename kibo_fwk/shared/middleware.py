@@ -198,6 +198,7 @@ class ApiKeyMiddleware:
         )
 
         if not api_key:
+            self._logger.warning("Rejected %s %s: missing API key", method, path)
             await _send_json_error(
                 send,
                 401,
@@ -207,6 +208,7 @@ class ApiKeyMiddleware:
 
         client_id = self._keys.get(api_key)
         if client_id is None:
+            self._logger.warning("Rejected %s %s: invalid API key", method, path)
             await _send_json_error(send, 403, {"error": "Invalid API key"})
             return
 

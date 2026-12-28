@@ -324,18 +324,15 @@ Los tokens opacos se guardan por hash con `kibo_fwk.security.hash_token`
 ## Qué puede fallar
 
 - **CopilotKit no recibe eventos**: el runtime Node debe apuntar al endpoint
-  AG-UI (`POST /` o la `path` de `add_agui_route`) y enviar la API key.
-- **El Agent Card apunta a `localhost`** tras `attach_a2a`: fija
-  `KIBO_A2A_RUN_URL` con la URL pública del host.
-- **El MCP se cae al arrancar el host**: no llames a `attach_mcp` después de
+  AG-UI (`POST /` o la `path` de `add_agui_route`) y enviar la API key. Si la
+  clave falta o no es válida, el log del servidor lo dice.
+- **El Agent Card apunta a `localhost`**: el servidor no puede saber su dirección
+  pública. Fija `KIBO_A2A_RUN_URL` con la URL pública del host; la ruta de
+  `attach_a2a` se añade sola. Al arrancar, un aviso lo recuerda.
+- **`attach_mcp() was called after the server started`**: llámalo antes de
   `run()`; el lifespan se fusiona en el momento del attach.
-- **Un `auth=` propio se rechaza al subir a la 0.3**: el cliente MCP de
-  FastMCP 4 usa `httpx2`. Deriva la clase de `httpx2.Auth`; `api_key=` y un
-  token bearer como cadena no cambian.
 - **`ctx.elicit` falla al subir a la 0.3**: el protocolo 2026-07-28 no admite
   peticiones del servidor durante una llamada. Usa `ask` de `kibo_fwk.mcp`, que
   funciona en las dos versiones del protocolo.
 - **`ImportError` al importar un protocolo**: falta el extra (`[agui]`,
   `[a2a]`, `[mcp]`); el mensaje incluye el comando exacto.
-- **Hypercorn con `reload=True` y workers**: no combines ambos; usa `reload`
-  solo en desarrollo.

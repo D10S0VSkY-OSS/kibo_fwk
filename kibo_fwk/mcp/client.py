@@ -10,13 +10,12 @@ try:
     from fastmcp.client import Client as FastMCPClient
 except ModuleNotFoundError as exc:
     raise ImportError(
-        "MCP support requires optional dependencies. "
-        "Install with: uv sync --extra mcp "
-        "(or pip install 'kibo_fwk[mcp]')."
+        'MCP support requires optional dependencies. Install with: uv add "kibo-fwk[mcp]".'
     ) from exc
 
 from kibo_fwk.mcp.client_features import McpClientFeatures, client_extensions
 from kibo_fwk.mcp.config import McpClientConfig
+from kibo_fwk.mcp.legacy_auth import as_httpx2_auth
 from kibo_fwk.shared.logger import create_logger
 from kibo_fwk.shared.tls import CertManager, MTLSConfig
 
@@ -45,7 +44,7 @@ class KiboFwkMcpClient(McpClientFeatures):
         Pass ``auth`` to authenticate with the MCP server:
         - A string is treated as a Bearer token
         - ``"oauth"`` triggers the FastMCP OAuth PKCE flow (browser-based)
-        - An ``httpx2.Auth`` instance for custom auth
+        - An ``httpx2.Auth`` or ``httpx.Auth`` instance for custom auth
 
         Pass ``api_key`` for header-based key auth. The header defaults to
         ``X-API-Key``; set ``api_key_header="X-Kibo-Api-Key"`` to talk to Kibo
@@ -83,7 +82,7 @@ class KiboFwkMcpClient(McpClientFeatures):
                 effective_api_key, api_key_header
             )
         else:
-            self._auth = auth
+            self._auth = as_httpx2_auth(auth)
 
         self._mtls = mtls
         handlers = {

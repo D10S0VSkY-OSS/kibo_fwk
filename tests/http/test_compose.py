@@ -97,3 +97,19 @@ def test_attach_mcp_merges_lifespan_and_serves() -> None:
         resp = client.post("/mcp/", json={"jsonrpc": "2.0", "id": 1, "method": "ping"})
         assert resp.status_code != 404
         assert "not initialized" not in resp.text.lower()
+
+
+def test_attach_mcp_after_start_is_an_error() -> None:
+    app = KiboFwkRestApp(HttpServerParams())
+    with TestClient(app):
+        with pytest.raises(RuntimeError, match="before run"):
+            app.attach_mcp(KiboFwkMcp(name="late"))
+    app.attach_mcp(KiboFwkMcp(name="stopped"))  # the server is not running any more
+
+
+def test_agui_events_are_not_buffered_by_a_proxy() -> None:
+    app = KiboFwkRestApp(HttpServerParams()).attach_agui(_agui())
+    with TestClient(app) as client:
+        response = client.post("/agui", json=AGUI_BODY)
+    assert response.headers["x-accel-buffering"] == "no"
+    assert "no-cache" in response.headers["cache-control"]

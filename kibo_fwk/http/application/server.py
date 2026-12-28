@@ -32,7 +32,7 @@ import inspect
 import contextlib
 import logging
 import warnings
-from typing import Any, Callable, Dict, List, Optional, Tuple, Type, Union
+from typing import Any, Callable, Dict, List, Optional, Type, Union
 
 from fastapi import FastAPI
 from pydantic import BaseModel
@@ -232,7 +232,9 @@ class KiboFwkRestApp:
         # A2A) AgentCard url resolution at run() time.
         self._default_routes: bool = p.default_routes
         self._attached_agui: List[str] = []
-        self._attached_a2a: List[Tuple[Any, str]] = []
+        self._attached_a2a: List[str] = []
+        self._card_urls: List[Any] = []
+        self._serving = False
         self._attached_mcp: List[str] = []
 
     # -----------------------------------------------------------------------
@@ -256,11 +258,14 @@ class KiboFwkRestApp:
         """Mount an A2A agent under *path* on this server.
 
         The agent card is served at ``<path>/.well-known/agent-card.json``; its
-        advertised url is set to ``<base>/<path>/`` at :meth:`run` time (so A2A
-        clients post to the right place). Shares this app's middleware.
+        advertised url is ``<base>/<path>/``, where the base is ``KIBO_A2A_RUN_URL``
+        or the address of :meth:`run`. Shares this app's middleware.
         """
+        if hasattr(a2a, "card_url"):  # any ASGI app can be mounted
+            a2a.card_url.mount_path = "/" + path.strip("/")
+            self._card_urls.append(a2a.card_url)
         self._asgi_app.mount(path, app=a2a)
-        self._attached_a2a.append((a2a, "/" + path.strip("/")))
+        self._attached_a2a.append(path)
         return self
 
     def attach_mcp(self, mcp: Any, *, path: str = "/mcp") -> "KiboFwkRestApp":
@@ -268,7 +273,13 @@ class KiboFwkRestApp:
 
         Merges the MCP app's lifespan into this app (Starlette does not run a
         mounted sub-app's lifespan), so the MCP session manager starts correctly.
+        Raises ``RuntimeError`` once the server has started: it is too late to merge.
         """
+        if self._serving:
+            raise RuntimeError(
+                "attach_mcp() was called after the server started, so the MCP session "
+                "manager would never start. Call it before run()."
+            )
         mcp_app = mcp.http_app(path="/") if hasattr(mcp, "http_app") else mcp
         self._asgi_app.mount(path, app=mcp_app)
         self._attached_mcp.append(path)
@@ -298,20 +309,19 @@ class KiboFwkRestApp:
             parts.append("MCP")
         return f"Agent ({', '.join(parts)})" if parts else "HTTP Agent"
 
-    def _resolve_attached_urls(self, base_url: str) -> None:
-        """Set the advertised url of attached A2A agents (called from run())."""
-        for a2a, path in self._attached_a2a:
-            # Honor an explicit env/url; otherwise advertise the mounted path.
-            if getattr(a2a, "_run_url", ""):
-                continue
-            a2a._run_url = f"{base_url}{path}/"
-
     # -----------------------------------------------------------------------
     # ASGI interface (composition delegation)
     # -----------------------------------------------------------------------
 
     async def __call__(self, scope, receive, send):
-        await self._asgi_app(scope, receive, send)
+        if scope["type"] != "lifespan":
+            await self._asgi_app(scope, receive, send)
+            return
+        self._serving = True
+        try:
+            await self._asgi_app(scope, receive, send)
+        finally:
+            self._serving = False
 
     @property
     def routes(self):
@@ -573,7 +583,8 @@ class KiboFwkRestApp:
 
         scheme = "https" if cert_manager is not None else "http"
         base_url = f"{scheme}://{host}:{port}"
-        self._resolve_attached_urls(base_url)
+        for card_url in self._card_urls:
+            card_url.listen_on(scheme, host, port, self.logger)
         self.logger.info("Server ready at %s", base_url)
         self._log_endpoints()
 

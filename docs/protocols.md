@@ -329,18 +329,14 @@ Opaque tokens are stored by hash with `kibo_fwk.security.hash_token`
 
 - **CopilotKit does not receive events**: the Node runtime must point at the
   AG-UI endpoint (`POST /` or the `path` of `add_agui_route`) and send the API
-  key.
-- **The Agent Card points to `localhost`** after `attach_a2a`: set
-  `KIBO_A2A_RUN_URL` to the host's public URL.
-- **MCP falls over when the host starts**: do not call `attach_mcp` after
+  key. If the key is missing or wrong, the server log says so.
+- **The Agent Card points to `localhost`**: the server cannot know its public
+  address. Set `KIBO_A2A_RUN_URL` to the host's public URL; the path of
+  `attach_a2a` is added to it. At startup a warning reminds you.
+- **`attach_mcp() was called after the server started`**: call it before
   `run()`; the lifespan is merged at the moment of the attach.
-- **A custom `auth=` is rejected after upgrading to 0.3**: the MCP client of
-  FastMCP 4 uses `httpx2`. Derive the class from `httpx2.Auth`; `api_key=` and
-  a bearer token as a string need no change.
 - **`ctx.elicit` fails after upgrading to 0.3**: the 2026-07-28 protocol has no
   requests from the server during a call. Use `ask` from `kibo_fwk.mcp`, which
   works on both versions of the protocol.
 - **`ImportError` when importing a protocol**: the extra is missing (`[agui]`,
   `[a2a]`, `[mcp]`); the message includes the exact command.
-- **Hypercorn with `reload=True` and workers**: do not combine them; use
-  `reload` only in development.

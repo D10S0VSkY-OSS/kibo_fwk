@@ -18,19 +18,22 @@ Example:
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import mcp_types
 from fastmcp import Context
+from fastmcp.exceptions import ToolError
 from fastmcp.server.elicitation import (
     CancelledElicitation,
     DeclinedElicitation,
     handle_elicit_accept,
     parse_elicit_response_type,
 )
+from fastmcp.server.middleware import Middleware
 from mcp_types.version import MODERN_PROTOCOL_VERSIONS
 
-__all__ = ["InputRequired", "ask"]
+__all__ = ["ElicitHint", "InputRequired", "ask"]
 
 InputRequired = mcp_types.InputRequiredResult
 
@@ -52,6 +55,25 @@ async def ask(ctx: Context, message: str, response_type: Any, *, key: str = "ans
         return await ctx.elicit(message, response_type)
     params = mcp_types.ElicitRequestFormParams(message=message, requested_schema=config.schema)
     return InputRequired(input_requests={key: mcp_types.ElicitRequest(params=params)})
+
+
+class ElicitHint(Middleware):
+    """Logs how to fix a tool that calls ``ctx.elicit`` on the 2026-07-28 protocol."""
+
+    def __init__(self, logger: logging.Logger) -> None:
+        self._logger = logger
+
+    async def on_call_tool(self, context: Any, call_next: Any) -> Any:
+        try:
+            return await call_next(context)
+        except ToolError as exc:
+            if "elicitation via server-initiated requests" in str(exc):
+                self._logger.error(
+                    "Tool %s: ctx.elicit does not work on this version of the protocol. "
+                    "Use `ask` from kibo_fwk.mcp.",
+                    context.message.name,
+                )
+            raise
 
 
 def _outcome(config: Any, answered: Any) -> Any:
