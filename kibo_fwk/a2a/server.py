@@ -45,13 +45,13 @@ try:
     # This ensures kibo_fwk.a2a.server is never more limited than the SDK itself.
     from a2a.server.agent_execution import *  # noqa: F401, F403
     from a2a.server.routes import *  # noqa: F401, F403
-    from a2a.server.request_handlers import *  # noqa: F401, F403
     from a2a.server.tasks import *  # noqa: F401, F403
     from a2a.server.events import *  # noqa: F401, F403
     from a2a.server.context import *  # noqa: F401, F403
     from a2a.types import *  # noqa: F401, F403
 
     # Explicit imports used internally by KiboFwkAgentA2A
+    from a2a.server import request_handlers as _request_handlers
     from a2a.server.agent_execution import AgentExecutor
     from a2a.server.request_handlers import DefaultRequestHandler
     from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
@@ -71,6 +71,15 @@ except ModuleNotFoundError as exc:
     raise ImportError(
         'A2A support requires optional dependencies. Install with: uv add "kibo-fwk[a2a]".'
     ) from exc
+
+# The SDK lists names here that need its grpc extra, so ``import *`` fails without it.
+globals().update(
+    {
+        name: getattr(_request_handlers, name)
+        for name in _request_handlers.__all__
+        if hasattr(_request_handlers, name)
+    }
+)
 
 from starlette.applications import Starlette
 from starlette.middleware import Middleware

@@ -36,5 +36,8 @@ export const POST = async (req: NextRequest) => {
     serviceAdapter: new ExperimentalEmptyAdapter(),
     endpoint: "/api/copilotkit",
   });
-  return handleRequest(req);
+  const response = await handleRequest(req);
+  // Without it, nginx with gzip holds the events until the answer ends.
+  response.headers.set("X-Accel-Buffering", "no");
+  return response;
 };

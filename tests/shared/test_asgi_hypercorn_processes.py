@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import logging
+import pickle
+
 import pytest
 
 pytest.importorskip("hypercorn", reason="extra hypercorn no instalado")
@@ -42,3 +45,21 @@ def test_a_failed_worker_fails_the_process(monkeypatch) -> None:
     with pytest.raises(SystemExit) as failure:
         _run(workers=2)
     assert failure.value.code == 3
+
+
+def test_workers_receive_the_filter_of_the_access_log(started) -> None:
+    _run(workers=2, access_log_exclude=["/ping"])
+    config = pickle.loads(pickle.dumps(started[0]))  # how a worker process gets it
+    access_logger = config.log.access_logger
+    record = logging.makeLogRecord({"msg": "GET /ping 200"})
+    assert not access_logger.filter(record)
+    assert access_logger.filter(logging.makeLogRecord({"msg": "POST /invoke 200"}))
+
+
+def test_uvicorn_workers_receive_the_filter_too(monkeypatch) -> None:
+    configs: list = []
+    monkeypatch.setattr("uvicorn.run", lambda app, **config: configs.append(config))
+    run_asgi("mod:app", host="127.0.0.1", port=1, workers=2, access_log_exclude=["/ping"])
+    log_config = configs[0]["log_config"]
+    assert log_config["filters"]["exclude"]["exclude"] == ["/ping"]
+    assert log_config["loggers"]["uvicorn.access"]["filters"] == ["exclude"]

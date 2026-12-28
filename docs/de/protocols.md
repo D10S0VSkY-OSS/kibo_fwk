@@ -337,7 +337,9 @@ gespeichert; das nutzt der MCP-Autorisierungsserver.
 
 - **CopilotKit empfängt keine Events**: Die Node-Runtime muss auf den
   AG-UI-Endpoint zeigen (`POST /` oder den `path` von `add_agui_route`) und den
-  API-Key senden. Fehlt der Key oder ist er ungültig, steht das im Server-Log.
+  API-Key senden. Fehlt der Key oder ist er ungültig, steht das im Server-Log. Kommt
+  die Antwort hinter nginx mit gzip auf einmal an, sende `X-Accel-Buffering: no`
+  auch aus der Runtime-Route, wie in `examples/copilotkit_ui`.
 - **Die Agent Card zeigt auf `localhost`**: Der Server kann seine öffentliche
   Adresse nicht kennen. Setze `KIBO_A2A_RUN_URL` auf die öffentliche URL des
   Hosts; der Pfad von `attach_a2a` wird ergänzt. Beim Start erinnert eine Warnung
