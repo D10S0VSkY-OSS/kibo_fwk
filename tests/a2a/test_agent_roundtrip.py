@@ -24,7 +24,7 @@ def _agent(**params) -> KiboFwkAgentA2A:
             **params,
         )
     )
-    agent._run_url = "http://test/"
+    agent.card_url._params_url = "http://test/"
 
     @agent.executor
     class _Echo(AgentExecutor):

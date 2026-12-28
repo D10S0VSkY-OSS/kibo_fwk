@@ -337,18 +337,15 @@ gespeichert; das nutzt der MCP-Autorisierungsserver.
 
 - **CopilotKit empfängt keine Events**: Die Node-Runtime muss auf den
   AG-UI-Endpoint zeigen (`POST /` oder den `path` von `add_agui_route`) und den
-  API-Key senden.
-- **Die Agent Card zeigt auf `localhost`** nach `attach_a2a`: Setze
-  `KIBO_A2A_RUN_URL` auf die öffentliche URL des Hosts.
-- **MCP fällt beim Start des Hosts aus**: Rufe `attach_mcp` nicht nach `run()`
+  API-Key senden. Fehlt der Key oder ist er ungültig, steht das im Server-Log.
+- **Die Agent Card zeigt auf `localhost`**: Der Server kann seine öffentliche
+  Adresse nicht kennen. Setze `KIBO_A2A_RUN_URL` auf die öffentliche URL des
+  Hosts; der Pfad von `attach_a2a` wird ergänzt. Beim Start erinnert eine Warnung
+  daran.
+- **`attach_mcp() was called after the server started`**: Rufe es vor `run()`
   auf; der Lifespan wird im Moment des Attach zusammengeführt.
-- **Ein eigenes `auth=` wird nach dem Upgrade auf 0.3 abgelehnt**: Der
-  MCP-Client von FastMCP 4 nutzt `httpx2`. Leite die Klasse von `httpx2.Auth`
-  ab; `api_key=` und ein Bearer-Token als String bleiben unverändert.
 - **`ctx.elicit` schlägt nach dem Upgrade auf 0.3 fehl**: Das Protokoll
   2026-07-28 kennt keine Anfragen des Servers während eines Aufrufs. Nutze
   `ask` aus `kibo_fwk.mcp`; es funktioniert mit beiden Protokollversionen.
 - **`ImportError` beim Import eines Protokolls**: Das Extra fehlt (`[agui]`,
   `[a2a]`, `[mcp]`); die Meldung enthält den genauen Befehl.
-- **Hypercorn mit `reload=True` und Workern**: Kombiniere beides nicht; nutze
-  `reload` nur in der Entwicklung.

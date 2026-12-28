@@ -48,12 +48,11 @@ try:
     from fastmcp.tools import Tool
 except ModuleNotFoundError as exc:
     raise ImportError(
-        "MCP support requires optional dependencies. "
-        "Install with: uv sync --extra mcp "
-        "(or pip install 'kibo_fwk[mcp]')."
+        'MCP support requires optional dependencies. Install with: uv add "kibo-fwk[mcp]".'
     ) from exc
 
 from kibo_fwk.mcp.config import McpServerConfig
+from kibo_fwk.mcp.elicitation import ElicitHint
 from kibo_fwk.mcp.features import McpFeatures
 from kibo_fwk.mcp.schema import McpServerParams
 from kibo_fwk.shared.logger import create_logger
@@ -107,6 +106,7 @@ class KiboFwkMcp(McpFeatures):
         self._mcp = FastMCP(name, **init_kwargs)
         self._api_keys = api_keys
         self.logger = create_logger("kibo_fwk.mcp")
+        self._mcp.add_middleware(ElicitHint(self.logger))
 
     def tool(self, *args, **kwargs):
         """Register an MCP tool. Delegates to FastMCP.tool().

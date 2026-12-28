@@ -12,7 +12,8 @@ from kibo_fwk.schemas.exceptions import LLMCallBudgetExceededError
 
 logger = logging.getLogger(__name__)
 
-_SSE_HEADERS = {
+# X-Accel-Buffering: without it nginx holds the events until the response ends.
+SSE_HEADERS = {
     "Cache-Control": "no-cache, no-transform",
     "Connection": "keep-alive",
     "X-Accel-Buffering": "no",
@@ -52,7 +53,7 @@ async def sse_stream_response(
             logger.exception("Stream failed")
             yield _sse_error("[Error interno — revisa los logs del servidor]")
 
-    return StreamingResponse(_stream(), media_type="text/event-stream", headers=_SSE_HEADERS)
+    return StreamingResponse(_stream(), media_type="text/event-stream", headers=SSE_HEADERS)
 
 
 __all__ = ["sse_stream_response"]

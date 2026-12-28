@@ -274,12 +274,12 @@ def __getattr__(name: str):
 
         try:
             mod = importlib.import_module(module_path)
-        except ImportError:
+        except ImportError as exc:
             hint = _EXTRA_HINTS.get(module_path, "")
             msg = f"Optional dependency for '{name}' is not installed." + (
                 f"  Install with: {hint}" if hint else ""
             )
-            raise ImportError(msg) from None
+            raise ImportError(msg) from exc
         obj = getattr(mod, attr_name)
         # Cache in module dict so __getattr__ is not called again.
         globals()[name] = obj

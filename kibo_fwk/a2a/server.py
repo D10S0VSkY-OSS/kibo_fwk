@@ -38,7 +38,6 @@ Example:
 from __future__ import annotations
 
 import asyncio
-import os
 from typing import Any, Dict, Optional, Type, TypeVar, Union
 
 try:
@@ -70,17 +69,15 @@ try:
     )
 except ModuleNotFoundError as exc:
     raise ImportError(
-        "A2A support requires optional dependencies. "
-        "Install with: uv sync --extra a2a "
-        "(or pip install 'kibo_fwk[a2a]')."
+        'A2A support requires optional dependencies. Install with: uv add "kibo-fwk[a2a]".'
     ) from exc
 
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 
+from kibo_fwk.a2a.card_url import CardUrl
 from kibo_fwk.a2a.config import A2AServerConfig
 from kibo_fwk.a2a.schema import A2AServerParams
-from kibo_fwk.settings.compat import getenv_compat
 from kibo_fwk.shared.logger import create_logger
 from kibo_fwk.shared.banner import print_banner, resolve_import_string
 from kibo_fwk.shared.middleware import ApiKeyMiddleware
@@ -123,7 +120,7 @@ class KiboFwkAgentA2A:
         self._description = params.description
         self._version = params.version
         self._skills = params.skills
-        self._url = params.url
+        self.card_url = CardUrl(params.url)
         self._capabilities = params.capabilities or AgentCapabilities()
         self._streaming = params.streaming
         self._push_notifications = params.push_notifications
@@ -138,7 +135,6 @@ class KiboFwkAgentA2A:
         self._executor_cls: Optional[Type[AgentExecutor]] = None
         self._asgi_app: Optional[Any] = None
         self._app_lock = asyncio.Lock()
-        self._run_url: str = ""
         self._run_task_store: Any = None
         self.logger = create_logger("kibo_fwk.a2a")
 
@@ -155,14 +151,8 @@ class KiboFwkAgentA2A:
         if self._asgi_app is None:
             async with self._app_lock:
                 if self._asgi_app is None:
-                    url = (
-                        self._run_url
-                        or getenv_compat("KIBO_A2A_RUN_URL")
-                        or None
-                        or A2AServerConfig().run_url
-                    )
                     self._asgi_app = self._build_app(
-                        url,
+                        self.card_url.resolve(),
                         task_store=self._run_task_store,
                     )
         await self._asgi_app(scope, receive, send)
@@ -331,12 +321,11 @@ class KiboFwkAgentA2A:
             mtls_banner = str(cert_manager.certs_dir)
 
         scheme = "https" if cert_manager is not None else "http"
-        url = self._url or f"{scheme}://localhost:{port}"
+        self.card_url.config = config
+        self.card_url.listen_on(scheme, host, port, self.logger)
+        url = self.card_url.resolve()
 
         # Store config so __call__ can lazily rebuild in reload/spawn workers.
-        # Publish the URL via env so forked/re-imported workers inherit it.
-        self._run_url = url
-        os.environ["KIBO_A2A_RUN_URL"] = url
         self._run_task_store = task_store
         self._asgi_app = self._build_app(url, task_store=task_store)
 

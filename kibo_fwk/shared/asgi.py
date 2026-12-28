@@ -14,6 +14,8 @@ import asyncio
 import logging
 from typing import Any, Callable, Dict, Optional
 
+logger = logging.getLogger(__name__)
+
 
 # ---------------------------------------------------------------------------
 # Filtered access logger for excluding noisy endpoints (e.g. /ping)
@@ -113,7 +115,7 @@ def _run_hypercorn(
     host: str,
     port: int,
     reload: bool,
-    workers: int,  # noqa: ARG001 — accepted for uniform signature, unused
+    workers: int,
     ssl_kwargs: Optional[Dict[str, Any]],
     debug: bool,
     **extra: Any,
@@ -122,31 +124,18 @@ def _run_hypercorn(
         from hypercorn.asyncio import serve
         from hypercorn.config import Config
     except ModuleNotFoundError:
-        raise ImportError(
-            "hypercorn is not installed. "
-            "Install with: uv sync --extra hypercorn (or: uv add hypercorn)."
-        )
-
-    # Resolve import string ("module:var") to callable app if needed
-    if isinstance(app, str) and ":" in app:
-        from importlib import import_module
-
-        module_name, var_name = app.split(":", 1)
-        module = import_module(module_name)
-        app = getattr(module, var_name)
+        raise ImportError("hypercorn is not installed. Install with: uv add hypercorn.")
 
     access_log_exclude: list[str] = extra.pop("access_log_exclude", [])
 
     config = Config()
     config.bind = [f"{host}:{port}"]
-    if access_log_exclude:
+    # shortcut: worker processes log every endpoint, the filter does not reach them.
+    if access_log_exclude and not (reload or workers > 1):
         config.accesslog = _build_filtered_access_logger(access_log_exclude)
     else:
         config.accesslog = "-"
     config.loglevel = "debug" if debug else "info"
-
-    if reload:
-        config.use_reloader = True
 
     # Translate uvicorn-style SSL kwargs → hypercorn Config via mapping table
     if ssl_kwargs:
@@ -158,6 +147,18 @@ def _run_hypercorn(
     for key, value in extra.items():
         if hasattr(config, key):
             setattr(config, key, value)
+
+    if reload or workers > 1:
+        _run_hypercorn_processes(config, app, reload=reload, workers=workers)
+        return
+
+    # Resolve import string ("module:var") to callable app if needed
+    if isinstance(app, str) and ":" in app:
+        from importlib import import_module
+
+        module_name, var_name = app.split(":", 1)
+        module = import_module(module_name)
+        app = getattr(module, var_name)
 
     # hypercorn.asyncio.serve is a coroutine — run it safely
     try:
@@ -171,6 +172,21 @@ def _run_hypercorn(
             "nest_asyncio.apply() before .run(). Otherwise, use the ASGI "
             "app directly with your existing async server."
         ) from exc
+
+
+def _run_hypercorn_processes(config: Any, app: Any, *, reload: bool, workers: int) -> None:
+    """Run Hypercorn's own process manager: ``serve()`` ignores reload and workers."""
+    from hypercorn.run import run
+
+    if not isinstance(app, str):
+        raise ValueError("reload=True and workers > 1 need an import string ('module:app').")
+    if reload and workers > 1:
+        logger.warning("workers=%d is ignored while reload is on.", workers)
+    config.application_path = app
+    config.use_reloader = reload
+    config.workers = 1 if reload else workers
+    if exit_code := run(config):
+        raise SystemExit(exit_code)
 
 
 # ---------------------------------------------------------------------------
@@ -208,7 +224,7 @@ def run_asgi(
         port: Port to listen on.
         server: ``"uvicorn"`` (default) or ``"hypercorn"``.
         reload: Enable auto-reload on code changes.
-        workers: Number of worker processes (uvicorn only).
+        workers: Number of worker processes (one when ``reload`` is on).
         ssl_kwargs: SSL configuration in uvicorn format
             (``ssl_certfile``, ``ssl_keyfile``, ``ssl_ca_certs``,
             ``ssl_cert_reqs``).  Automatically translated for

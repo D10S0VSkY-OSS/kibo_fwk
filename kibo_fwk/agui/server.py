@@ -58,6 +58,7 @@ from starlette.responses import Response, StreamingResponse
 from kibo_fwk.agui.config import AguiServerConfig
 from kibo_fwk.agui.schema import AguiServerParams
 from kibo_fwk.agui.translator import extract_text, is_passthrough
+from kibo_fwk.schemas.streaming import SSE_HEADERS
 from kibo_fwk.shared.banner import print_banner, resolve_import_string
 from kibo_fwk.shared.logger import create_logger
 from kibo_fwk.shared.middleware import ApiKeyMiddleware, Middleware
@@ -257,7 +258,9 @@ class KiboFwkAgui:
                 self.logger.exception("AG-UI run failed")
                 yield encoder.encode(RunErrorEvent(message=str(exc))).encode("utf-8")
 
-        return StreamingResponse(_stream(), media_type=encoder.get_content_type())
+        return StreamingResponse(
+            _stream(), media_type=encoder.get_content_type(), headers=SSE_HEADERS
+        )
 
     # -- build ---------------------------------------------------------------
 

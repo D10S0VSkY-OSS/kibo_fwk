@@ -43,9 +43,7 @@ try:
     )
 except ModuleNotFoundError as exc:
     raise ImportError(
-        "A2A support requires optional dependencies. "
-        "Install with: uv sync --extra a2a "
-        "(or pip install 'kibo_fwk[a2a]')."
+        'A2A support requires optional dependencies. Install with: uv add "kibo-fwk[a2a]".'
     ) from exc
 
 from starlette.requests import Request
