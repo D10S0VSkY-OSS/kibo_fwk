@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+- fix: A2A installed on its own, and logs and events behind a proxy (#4)
+
 ## 0.3.2
 
 - chore: refresh line numbers of the secrets baseline
