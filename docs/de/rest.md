@@ -172,7 +172,9 @@ Beispiel für einen lang laufenden Task mit Abbruch: `examples/async_task_exampl
 
 ### 8) WebSocket
 
-`WS /ws` für einen eigenen WebSocket-Handler.
+`WS /ws` für einen eigenen WebSocket-Handler. Mit `api_keys`
+oder OAuth braucht die Verbindung dieselben Zugangsdaten in ihren Headern; ohne sie
+wird sie mit Code 1008 geschlossen.
 
 ## Anpassung
 
@@ -217,6 +219,11 @@ Aktiviert wird es mit `oauth=OAuthConfig(...)` in `HttpServerParams`:
 
 - `mode="azure"`: validiert Tokens von Entra ID (Issuer und Audience, RS256 mit JWKS).
 - `mode="local"`: dekodiert ohne Prüfung der Signatur; nur für die Entwicklung.
+
+Eine Anfrage ohne Bearer-Token erhält 401, über HTTP und über den WebSocket; `/ping`,
+`/health` und `/.well-known/` bleiben öffentlich. Mit `required=False`
+(`KIBO_OAUTH_REQUIRED`) wird sie ohne Identität durchgelassen: nur hinter einem Gateway
+verwenden, das bereits authentifiziert. Sind auch `api_keys` gesetzt, genügt der Key.
 
 ```python
 from kibo_fwk import KiboFwkRestApp, HttpServerParams
@@ -322,6 +329,7 @@ mit `specialist`, `orchestrator` und `client`): siehe das Beispiel selbst.
 - **413 / 422 beim Hochladen von Dateien**: `max_upload_file_mb`,
   `max_upload_total_mb` oder `max_upload_files` wurde überschritten; mit
   `reject_on_limit=False` kürzt das Framework, statt abzulehnen.
+- **504 auf `/invoke`**: der Handler wurde nicht innerhalb von `invoke_timeout_s` fertig.
 - **Der Stream bricht nach 300 s ab**: `stream_timeout_s`; erhöhe den Wert für
   lange Antworten oder mobile Clients.
 - **`data_b64` ist leer**: Die Datei überschreitet `upload_b64_max_mb`; nutze

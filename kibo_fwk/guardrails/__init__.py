@@ -40,6 +40,7 @@ when ``nemoguardrails`` is not installed.
 
 from __future__ import annotations
 
+import os
 from typing import Any, Dict, List, Optional, Union
 
 from kibo_fwk.guardrails.config import GuardrailsConfig
@@ -53,24 +54,15 @@ logger = create_logger("kibo_fwk.guardrails")
 
 try:
     from nemoguardrails import RailsConfig, LLMRails
+    from nemoguardrails.rails.llm.options import RailStatus, RailType
 
     _NEMO_AVAILABLE = True
 except ModuleNotFoundError:
     _NEMO_AVAILABLE = False
 
 
-# Refusal phrases used to detect when NeMo blocks an input.
-_REFUSAL_PHRASES = frozenset(
-    [
-        "i can't help with that",
-        "i cannot help",
-        "i'm sorry",
-        "i am sorry",
-        "not able to help",
-        "can't assist",
-        "cannot assist",
-    ]
-)
+# Reason given when the rails could not run: nothing unchecked goes through.
+_CHECK_UNAVAILABLE = "The guardrails check is not available"
 
 
 def _check_available() -> None:
@@ -81,6 +73,23 @@ def _check_available() -> None:
             'Install with: uv add "kibo_fwk[guardrails]" '
             "(or: uv sync --extra guardrails)."
         )
+
+
+def _build_rails(config: Any, **kwargs: Any) -> Any:
+    """``LLMRails`` honouring ``OPENAI_BASE_URL``, which NeMo ignores by itself:
+    without this the prompts of whoever uses a gateway would go to api.openai.com."""
+    base_url = os.getenv("OPENAI_BASE_URL")
+    for model in config.models if base_url else ():
+        if model.engine == "openai":
+            model.parameters.setdefault("base_url", base_url)
+    return LLMRails(config, **kwargs)
+
+
+async def _run_rail(rails: Any, rail_type: Any, messages: List[Dict[str, str]]) -> Any:
+    """Run one kind of rail without generating an answer; ``None`` if none is configured."""
+    if not getattr(rails.config.rails, rail_type.value).flows:
+        return None
+    return await rails.check_async(messages, rail_types=[rail_type])
 
 
 # ---------------------------------------------------------------------------
@@ -221,7 +230,7 @@ def create_rails(
         colang_content=colang_content,
     )
 
-    return LLMRails(rails_config, **kwargs)
+    return _build_rails(rails_config, **kwargs)
 
 
 def create_rails_from_path(
@@ -247,8 +256,7 @@ def create_rails_from_path(
     """
     _check_available()
 
-    config = RailsConfig.from_path(config_path)
-    return LLMRails(config, **kwargs)
+    return _build_rails(RailsConfig.from_path(config_path), **kwargs)
 
 
 async def generate(
@@ -330,7 +338,8 @@ async def check_input(
     Returns:
         ``(is_allowed, reason)`` — ``is_allowed`` is ``True`` if the
         input passes all rails, ``reason`` is ``None`` when allowed
-        or a string describing why it was blocked.
+        or a string describing why it was blocked. If the check itself fails
+        (the judge model does not answer), the input is blocked.
 
     Example::
 
@@ -341,18 +350,13 @@ async def check_input(
     _check_available()
 
     try:
-        result = await rails.generate_async(
-            messages=[{"role": "user", "content": user_input}],
-        )
-        content = result.get("content", str(result)) if isinstance(result, dict) else str(result)
-
-        # NeMo returns a refusal message when input is blocked
-        content_lower = content.lower()
-        is_blocked = any(phrase in content_lower for phrase in _REFUSAL_PHRASES)
-        return (False, content) if is_blocked else (True, None)
+        result = await _run_rail(rails, RailType.INPUT, [{"role": "user", "content": user_input}])
     except Exception as exc:
-        logger.warning("Guardrail check_input failed: %s", exc)
-        return (True, None)  # fail-open: allow on error
+        logger.error("Guardrail check_input failed, input blocked: %s", exc)
+        return (False, _CHECK_UNAVAILABLE)
+    if result is not None and result.status == RailStatus.BLOCKED:
+        return (False, result.content)
+    return (True, None)
 
 
 async def check_output(
@@ -373,7 +377,8 @@ async def check_output(
     Returns:
         ``(is_allowed, sanitized_output)`` — ``is_allowed`` is ``True``
         if the output passes all rails.  ``sanitized_output`` is the
-        potentially modified output (NeMo may alter it).
+        potentially modified output (NeMo may alter it). If the check itself
+        fails, the output is blocked.
 
     Example::
 
@@ -384,22 +389,18 @@ async def check_output(
     """
     _check_available()
 
+    messages = [
+        {"role": "user", "content": user_input},
+        {"role": "assistant", "content": llm_output},
+    ]
     try:
-        result = await rails.generate_async(
-            messages=[
-                {"role": "user", "content": user_input},
-                {"role": "assistant", "content": llm_output},
-            ],
-        )
-        content = result.get("content", str(result)) if isinstance(result, dict) else str(result)
-
-        # If NeMo changed the output, it means the original was blocked
-        if content.strip() != llm_output.strip():
-            return (False, content)
-        return (True, llm_output)
+        result = await _run_rail(rails, RailType.OUTPUT, messages)
     except Exception as exc:
-        logger.warning("Guardrail check_output failed: %s", exc)
-        return (True, llm_output)  # fail-open
+        logger.error("Guardrail check_output failed, output blocked: %s", exc)
+        return (False, _CHECK_UNAVAILABLE)
+    if result is None or result.status == RailStatus.PASSED:
+        return (True, llm_output)
+    return (False, result.content)
 
 
 class GuardrailsMiddleware:
@@ -435,11 +436,13 @@ class GuardrailsMiddleware:
         Args:
             rails: A ``LLMRails`` instance.
             blocked_response: Custom message when input is blocked.
-                If ``None``, uses the NeMo refusal message.
+                If ``None``, ``KIBO_GUARDRAILS_BLOCKED_RESPONSE`` or a default.
         """
         self.rails = rails
-        self.blocked_response = blocked_response or (
-            "I'm sorry, I can't process that request. Please rephrase your question."
+        self.blocked_response = (
+            blocked_response
+            or GuardrailsConfig().blocked_response
+            or "I'm sorry, I can't process that request. Please rephrase your question."
         )
 
     def __call__(self, func):

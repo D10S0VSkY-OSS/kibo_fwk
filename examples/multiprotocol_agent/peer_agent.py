@@ -87,11 +87,15 @@ app = KiboFwkAgentA2A(
 class PeerExecutor(AgentExecutor):
     async def execute(self, context, event_queue):
         # Stream B's answer over A2A as incremental TaskStatusUpdate events.
+        from a2a.helpers import new_task
         from a2a.server.tasks import TaskUpdater
         from a2a.types import Part, TaskState
 
         updater = TaskUpdater(event_queue, context.task_id, context.context_id)
-        await updater.submit()
+        # A2A 1.0: the task must exist before its first status update.
+        await event_queue.enqueue_event(
+            new_task(context.task_id, context.context_id, TaskState.TASK_STATE_SUBMITTED)
+        )
         await updater.start_work()
 
         async def emit(text: str) -> None:

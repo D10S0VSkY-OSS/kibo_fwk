@@ -11,6 +11,7 @@ Then, in another terminal:
 """
 
 import asyncio
+import os
 
 from pydantic import BaseModel
 
@@ -76,6 +77,6 @@ async def publish(version: str, ctx: Context) -> str | InputRequired:
 
 if __name__ == "__main__":
     try:
-        app.run(port=8790)
+        app.run(host=os.getenv("HOST", "127.0.0.1"), port=int(os.getenv("PORT", "8790")))
     except KeyboardInterrupt:
         pass

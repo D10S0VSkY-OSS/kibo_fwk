@@ -19,12 +19,13 @@ Test with curl (streaming):
         "model": "gpt-4o-mini",
         "messages": [{"role": "user", "content": "Hola desde curl"}],
         "agentParams": {
-          "collectionid": "00000000-0000-0000-0000-000000000000",
-          "chatid": "00000000-0000-0000-0000-000000000000",
-          "userid": "123",
-          "kibomodelid": "00000000-0000-0000-0000-000000000000",
-          "user_email": "user@example.com",
-          "user_name": "User"
+          "sessionId": "550e8400-e29b-41d4-a716-446655440000",
+          "userId": "123",
+          "kiboModelId": "660e8400-e29b-41d4-a716-446655440000",
+          "userEmail": "user@example.com",
+          "userName": "User",
+          "customBotId": "770e8400-e29b-41d4-a716-446655440000",
+          "collectionName": "demo_collection"
         }
       }'
 

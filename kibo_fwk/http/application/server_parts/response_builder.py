@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from pydantic_core import to_json
 from starlette.responses import JSONResponse, Response, StreamingResponse
 
 
@@ -10,7 +11,8 @@ class ResponseBuilder:
 
     @staticmethod
     def json(data: Any, status_code: int = 200) -> Response:
-        return JSONResponse(data, status_code=status_code)
+        # One pass, Pydantic models included; NaN has no JSON form, so it goes out as null.
+        return ResponseBuilder.raw_json(to_json(data, inf_nan_mode="null"), status_code)
 
     @staticmethod
     def raw_json(content: str | bytes, status_code: int = 200) -> Response:

@@ -445,6 +445,22 @@ def _resolve_ragas_metrics_mixed(metrics: List[Any]) -> List[Any]:
     return resolved
 
 
+def _default_ragas_embeddings(metrics: List[Any]) -> Optional[Any]:
+    """OpenAI embeddings when a metric needs them and brings none.
+
+    The ones ragas 0.4 picks by itself lack the methods its own metrics call, so
+    answer_relevancy, answer_correctness and answer_similarity came back as NaN.
+    """
+    from ragas.metrics.base import MetricWithEmbeddings
+
+    needed = any(isinstance(m, MetricWithEmbeddings) and m.embeddings is None for m in metrics)
+    if not needed:
+        return None
+    from langchain_openai import OpenAIEmbeddings  # a dependency of ragas
+
+    return OpenAIEmbeddings(model="text-embedding-3-small")
+
+
 async def ragas_evaluate(
     questions: List[str],
     answers: List[str],
@@ -468,7 +484,7 @@ async def ragas_evaluate(
         llm: LangChain LLM to use for evaluation (e.g. ``ChatOpenAI``).
             If ``None``, RAGAS uses its default.
         embeddings: LangChain embeddings model for similarity metrics.
-            If ``None``, RAGAS uses its default.
+            If ``None``, OpenAI ``text-embedding-3-small``.
         **kwargs: Extra kwargs forwarded to ``ragas.evaluate()``.
 
     Returns:
@@ -494,7 +510,7 @@ async def ragas_evaluate(
     """
     _check_ragas()
 
-    from ragas import evaluate as _ragas_evaluate
+    from ragas import aevaluate as _ragas_evaluate
     from ragas import EvaluationDataset, SingleTurnSample
 
     if metrics is None:
@@ -521,6 +537,9 @@ async def ragas_evaluate(
 
     dataset = EvaluationDataset(samples=samples)
 
+    if embeddings is None:
+        embeddings = _default_ragas_embeddings(resolved_metrics)
+
     # Build evaluate kwargs
     eval_kwargs: Dict[str, Any] = {
         **kwargs,
@@ -529,7 +548,7 @@ async def ragas_evaluate(
 
     from typing import Any as _Any, cast as _cast
 
-    result = _cast(_Any, _ragas_evaluate)(
+    result = await _cast(_Any, _ragas_evaluate)(
         dataset=dataset,
         metrics=resolved_metrics,
         **eval_kwargs,
@@ -539,17 +558,24 @@ async def ragas_evaluate(
     output: Dict[str, Any] = {}
     scores_df: Any = result.to_pandas()
 
-    # Pre-compute metric names once
-    metric_names = [getattr(m, "name", str(m)) for m in resolved_metrics]
+    # ragas names some metrics differently ("context_precision" comes back as
+    # "llm_context_precision_without_reference"): answer with the name asked for.
+    names = {
+        getattr(m, "name", str(m)): asked if isinstance(asked, str) else getattr(m, "name", str(m))
+        for m, asked in zip(resolved_metrics, metrics)
+    }
+    scores_df = scores_df.rename(columns=names)
+    metric_names = [name for name in names.values() if name in scores_df.columns]
 
     # Aggregate averages
     for name in metric_names:
-        if name in scores_df.columns:
-            output[name] = round(float(scores_df[name].mean()), 4)
+        output[name] = round(float(scores_df[name].mean()), 4)
+        if missing := int(scores_df[name].isna().sum()):
+            logger.warning("RAGAS gave no %s score for %d sample(s)", name, missing)
 
     # Per-sample scores (flat comprehension — no nested loop)
     output["scores"] = [
-        {name: round(float(row[name]), 4) for name in metric_names if name in row}
+        {name: round(float(row[name]), 4) for name in metric_names}
         for _, row in scores_df.iterrows()
     ]
 

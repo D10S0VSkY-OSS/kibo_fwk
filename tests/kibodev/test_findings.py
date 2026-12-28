@@ -70,6 +70,20 @@ def test_complexity_flags_functions_above_the_maximum(project: Path, capsys) -> 
     assert "C901" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("script", ["exit 1", "echo '[]'; exit 2", "echo not-json"])
+def test_a_tool_that_does_not_report_fails_the_step(
+    project: Path, monkeypatch, capsys, script: str
+) -> None:
+    fake = project / "bin" / "uv"
+    fake.parent.mkdir()
+    fake.write_text(f"#!/bin/sh\n{script}\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{fake.parent}:/usr/bin:/bin")
+    (project / ".kibo-complexity-baseline.json").write_text("[]\n")
+    assert findings.run_findings("complexity") == 2
+    assert "falló" in capsys.readouterr().err
+
+
 def test_the_cli_routes_both_commands(monkeypatch) -> None:
     seen: list[tuple[str, bool]] = []
     monkeypatch.setattr(

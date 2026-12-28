@@ -171,7 +171,9 @@ Example of a long-running task with cancellation: `examples/async_task_example.p
 
 ### 8) WebSocket
 
-`WS /ws` for your own WebSocket handler.
+`WS /ws` for your own WebSocket handler. With `api_keys`
+or OAuth, the connection needs the same credential in its headers; without it, it is
+closed with code 1008.
 
 ## Customization
 
@@ -216,6 +218,11 @@ Enable it with `oauth=OAuthConfig(...)` in `HttpServerParams`:
 
 - `mode="azure"`: validates Entra ID tokens (issuer and audience, RS256 with JWKS).
 - `mode="local"`: decodes without verifying the signature; for development only.
+
+A request without a bearer token gets a 401, on HTTP and on the WebSocket;
+`/ping`, `/health` and `/.well-known/` stay public. With `required=False`
+(`KIBO_OAUTH_REQUIRED`) it goes through without identity: use that only behind a
+gateway that already authenticates. If you also set `api_keys`, the key is enough.
 
 ```python
 from kibo_fwk import KiboFwkRestApp, HttpServerParams
@@ -322,6 +329,7 @@ Agent-to-agent delegation across three terminals
 - **413 / 422 when uploading files**: `max_upload_file_mb`,
   `max_upload_total_mb` or `max_upload_files` is exceeded; with
   `reject_on_limit=False` the framework truncates instead of rejecting.
+- **504 on `/invoke`**: the handler did not finish within `invoke_timeout_s`.
 - **The stream is cut at 300 s**: `stream_timeout_s`; raise it for long
   responses or mobile clients.
 - **Empty `data_b64`**: the file exceeds `upload_b64_max_mb`; use `path`

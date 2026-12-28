@@ -87,3 +87,9 @@ def test_require_mode_exempts_health_and_agent_card() -> None:
     client = _app(require=True, auth=_FakeAuth())
     assert client.get("/health").status_code == 200
     assert client.get("/.well-known/agent.json").status_code == 200
+
+
+def test_public_path_does_not_open_paths_that_only_start_like_it() -> None:
+    client = _app(require=True, auth=_FakeAuth())
+    assert client.get("/health").status_code == 200
+    assert client.get("/health-records").status_code == 401
