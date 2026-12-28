@@ -102,16 +102,20 @@ def _relative(root: Path, filename: str) -> str:
 def _run_json(args: list[str], root: Path) -> Any:
     """Ejecuta una herramienta que escribe JSON en stdout (sale ≠0 si encuentra algo)."""
     proc = subprocess.run(args, cwd=root, capture_output=True, text=True)
+    failure = f"{args[0]} {args[1]} {args[2]} falló:\n{proc.stderr.strip()}"
+    # Sin informe no hay "0 hallazgos": la herramienta falta o no ha podido analizar.
+    if proc.returncode not in (0, 1):
+        raise RuntimeError(failure)
     try:
-        return json.loads(proc.stdout or "null")
+        return json.loads(proc.stdout)
     except json.JSONDecodeError as exc:
-        raise RuntimeError(f"{args[0]} {args[1]} falló:\n{proc.stderr.strip()}") from exc
+        raise RuntimeError(failure) from exc
 
 
 def ruff_findings(root: Path, cfg: Config, rules: str) -> list[Finding]:
     args = ["uv", "run", "ruff", "check", "--no-fix", "--output-format", "json"]
     args += ["--select", rules, "--config", f"lint.mccabe.max-complexity={cfg.max_complexity}"]
-    report = _run_json([*args, *cfg.paths], root) or []
+    report = _run_json([*args, *cfg.paths], root)
     found = []
     for item in report:
         path, line = _relative(root, item["filename"]), item["location"]["row"]
@@ -125,7 +129,7 @@ def semgrep_findings(root: Path, cfg: Config) -> list[Finding]:
         return []
     configs = [arg for rule in cfg.semgrep for arg in ("--config", rule)]
     args = ["uvx", f"semgrep@{SEMGREP_VERSION}", "scan", "--json", "--quiet", "--metrics=off"]
-    report = _run_json([*args, *configs, *cfg.paths], root) or {}
+    report = _run_json([*args, *configs, *cfg.paths], root)
     found = []
     for item in report.get("results", []):
         path, line = item["path"], item["start"]["line"]
@@ -146,7 +150,7 @@ def dependency_findings(root: Path, cfg: Config) -> list[Finding]:
         if done.returncode != 0:
             raise RuntimeError(f"uv export falló:\n{done.stderr.strip()}")
         audit = ["uvx", f"pip-audit@{PIP_AUDIT_VERSION}", "-r", reqs.name]
-        report = _run_json([*audit, "--no-deps", "--disable-pip", "-f", "json"], root) or {}
+        report = _run_json([*audit, "--no-deps", "--disable-pip", "-f", "json"], root)
     return [
         Finding("pip-audit", vuln["id"], dep["name"], 0, dep["name"], _fix_hint(dep, vuln))
         for dep in report.get("dependencies", [])

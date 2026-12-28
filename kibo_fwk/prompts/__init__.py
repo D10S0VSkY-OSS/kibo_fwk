@@ -428,7 +428,12 @@ class PromptManager:
             name,
             **self._build_fetch_kwargs(version, label),
         )
-        return prompt_obj.get_langchain_prompt()
+        from langchain_core.prompts import ChatPromptTemplate, PromptTemplate  # lazy: optional dep
+
+        template = prompt_obj.get_langchain_prompt()  # str, or a message list for chat prompts
+        if isinstance(template, str):
+            return PromptTemplate.from_template(template)
+        return ChatPromptTemplate.from_messages(template)
 
     def get_config(
         self,

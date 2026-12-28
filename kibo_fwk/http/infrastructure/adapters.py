@@ -227,12 +227,14 @@ class DefaultUploadPolicy:
 
 
 class DefaultErrorHandler:
-    """Default implementation: JSONDecodeError->400, everything else->500."""
+    """Default implementation: JSONDecodeError->400, timeout->504, everything else->500."""
 
     def handle(self, exc: Exception) -> tuple[int, dict]:
         if isinstance(exc, json.JSONDecodeError):
             return 400, {"detail": f"Invalid JSON: {exc}"}
-        return 500, {"detail": str(exc)}
+        if isinstance(exc, TimeoutError):
+            return 504, {"detail": str(exc) or "The handler did not finish in time"}
+        return 500, {"detail": str(exc) or type(exc).__name__}
 
 
 # ---------------------------------------------------------------------------

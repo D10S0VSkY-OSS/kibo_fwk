@@ -33,7 +33,7 @@ logger = logging.getLogger("kibo_fwk.resilience")
 
 def _wait_for(policy: RetryPolicy) -> Callable[[RetryCallState], float]:
     backoff = wait_exponential_jitter(
-        initial=policy.initial_seconds,
+        multiplier=policy.initial_seconds,
         max=policy.max_seconds,
         exp_base=policy.multiplier,
         jitter=policy.jitter_seconds,

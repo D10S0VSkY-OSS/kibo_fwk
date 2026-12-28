@@ -25,6 +25,9 @@ class OAuthConfig(BaseSettings):
     )
 
     enabled: bool = Field(default=False, validation_alias=env_choices("KIBO_OAUTH_ENABLED"))
+    # A request without a bearer token gets a 401. Set it to False only behind a
+    # gateway that already authenticates.
+    required: bool = Field(default=True, validation_alias=env_choices("KIBO_OAUTH_REQUIRED"))
     mode: str = Field(
         default=OAuthMode.AZURE, validation_alias=env_choices("KIBO_OAUTH_MODE")
     )  # "azure" | "local"

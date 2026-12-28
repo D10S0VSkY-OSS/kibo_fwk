@@ -49,6 +49,13 @@ def _get_request_meta(scope: Scope) -> tuple[str, str, str | None]:
     return scope.get("method", ""), scope.get("path", ""), _get_client_ip(scope)
 
 
+def _is_preflight(scope: Scope) -> bool:
+    """CORS preflight: the browser never adds credentials to it."""
+    return scope.get("method") == "OPTIONS" and any(
+        name == b"access-control-request-method" for name, _ in scope.get("headers", [])
+    )
+
+
 def _extract_bearer_from_header(raw: bytes) -> str | None:
     """Extract the raw token from an ``Authorization: Bearer <tok>`` header value."""
     try:
@@ -72,6 +79,14 @@ async def _send_json_error(send: Send, status: int, body_dict: dict) -> None:
         }
     )
     await send({"type": "http.response.body", "body": body})
+
+
+async def _reject(scope: Scope, send: Send, status: int, body: dict) -> None:
+    """Refuse the connection: close code 1008 on a WebSocket, JSON error on HTTP."""
+    if scope["type"] == "websocket":
+        await send({"type": "websocket.close", "code": 1008, "reason": body["error"]})
+        return
+    await _send_json_error(send, status, body)
 
 
 def _build_send_tracker(
@@ -177,13 +192,13 @@ class ApiKeyMiddleware:
         self._logger = create_logger("kibo_fwk.middleware")
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send):
-        if scope["type"] != "http":
+        if scope["type"] not in ("http", "websocket"):
             await self.app(scope, receive, send)
             return
 
         method, path, client_ip = _get_request_meta(scope)
 
-        if path in self._exclude:
+        if path in self._exclude or _is_preflight(scope):
             await self.app(scope, receive, send)
             return
 
@@ -199,7 +214,8 @@ class ApiKeyMiddleware:
 
         if not api_key:
             self._logger.warning("Rejected %s %s: missing API key", method, path)
-            await _send_json_error(
+            await _reject(
+                scope,
                 send,
                 401,
                 {"error": "Missing API key", "headers": self._header_names},
@@ -209,7 +225,7 @@ class ApiKeyMiddleware:
         client_id = self._keys.get(api_key)
         if client_id is None:
             self._logger.warning("Rejected %s %s: invalid API key", method, path)
-            await _send_json_error(send, 403, {"error": "Invalid API key"})
+            await _reject(scope, send, 403, {"error": "Invalid API key"})
             return
 
         scope.setdefault("state", {})["client_id"] = client_id
@@ -273,7 +289,10 @@ class OAuthMiddleware:
         self._logger = create_logger("kibo_fwk.oauth")
 
     def _is_public(self, path: str) -> bool:
-        return any(path == p or path.startswith(p) for p in self._public_paths)
+        # Only a path ending in "/" is a prefix: "/health" must not open "/health-records".
+        return any(
+            path == p or (p.endswith("/") and path.startswith(p)) for p in self._public_paths
+        )
 
     # -- scope enrichment ----------------------------------------------------
 
@@ -315,7 +334,7 @@ class OAuthMiddleware:
     # -- ASGI entrypoint -----------------------------------------------------
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send):
-        if scope["type"] != "http":
+        if scope["type"] not in ("http", "websocket"):
             await self.app(scope, receive, send)
             return
 
@@ -323,8 +342,9 @@ class OAuthMiddleware:
         auth_header = headers.get(AUTH_HEADER.encode())
 
         if not auth_header:
-            if self._require and not self._is_public(scope.get("path", "")):
-                await _send_json_error(send, 401, {"error": "Authentication required"})
+            public = self._is_public(scope.get("path", "")) or _is_preflight(scope)
+            if self._require and not public:
+                await _reject(scope, send, 401, {"error": "Authentication required"})
                 return
             # No Authorization — pass through (unauthenticated)
             await self.app(scope, receive, send)
@@ -332,7 +352,7 @@ class OAuthMiddleware:
 
         claims = await self._auth.authenticate(headers)
         if claims is None:
-            await _send_json_error(send, 401, {"error": "Invalid bearer token"})
+            await _reject(scope, send, 401, {"error": "Invalid bearer token"})
             return
 
         # Extract the per-request bearer for OBO token acquisition.

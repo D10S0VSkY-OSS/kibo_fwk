@@ -22,12 +22,13 @@ import httpx
 
 SERVER_URL = "http://127.0.0.1:8080"
 AGENT_PARAMS = {
-    "collectionid": "00000000-0000-0000-0000-000000000000",
-    "chatid": "demo-session-001",
-    "userid": "demo-user",
-    "kibomodelid": "00000000-0000-0000-0000-000000000000",
-    "user_email": "demo@example.com",
-    "user_name": "Demo User",
+    "sessionId": "550e8400-e29b-41d4-a716-446655440000",
+    "userId": "demo-user",
+    "kiboModelId": "660e8400-e29b-41d4-a716-446655440000",
+    "userEmail": "demo@example.com",
+    "userName": "Demo User",
+    "customBotId": "770e8400-e29b-41d4-a716-446655440000",
+    "collectionName": "demo_collection",
 }
 
 
@@ -41,6 +42,8 @@ async def stream_chat(prompt: str, model: str = "gpt-4o-mini") -> None:
 
     async with httpx.AsyncClient(base_url=SERVER_URL, timeout=120) as client:
         async with client.stream("POST", "/v1/chat/completions", json=body) as response:
+            if response.is_error:
+                await response.aread()  # a streamed body has no .text until it is read
             response.raise_for_status()
 
             async for line in response.aiter_lines():

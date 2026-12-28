@@ -311,6 +311,9 @@ forbidden_modules = ["kibo_fwk.http", "kibo_fwk.security", "kibo_fwk.oauth",
                      "kibo_fwk.a2a", "kibo_fwk.mcp", "kibo_fwk.agui"]
 ```
 
+Every folder named in a contract needs its `__init__.py`; without it `lint-imports`
+answers `Module '...' does not exist`.
+
 In a product with bounded contexts, one `layers` contract per context
 (`infrastructure` → `application` → `domain`) and one `forbidden` contract
 between contexts keep the architecture that screams the business.

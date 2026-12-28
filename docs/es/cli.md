@@ -309,6 +309,9 @@ forbidden_modules = ["kibo_fwk.http", "kibo_fwk.security", "kibo_fwk.oauth",
                      "kibo_fwk.a2a", "kibo_fwk.mcp", "kibo_fwk.agui"]
 ```
 
+Cada carpeta que nombre un contrato necesita su `__init__.py`; sin él,
+`lint-imports` responde `Module '...' does not exist`.
+
 En un producto con bounded contexts, un contrato `layers` por contexto
 (`infrastructure` → `application` → `domain`) y uno `forbidden` entre
 contextos mantienen la arquitectura que grita el negocio.

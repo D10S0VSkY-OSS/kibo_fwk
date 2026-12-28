@@ -37,6 +37,7 @@ Test from JavaScript (frontend):
 """
 
 import os
+from pathlib import Path
 
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage
@@ -70,7 +71,7 @@ async def handle_image(payload, context):
     """Receive an image via multipart and describe it with a vision model.
 
     payload["files"]["file"] contains:
-        - data: raw bytes
+        - path: temporary file with the content (deleted after the handler)
         - data_b64: base64-encoded string (ready for LLM)
         - filename, content_type, size
     payload["fields"] contains any extra text fields (e.g. "prompt").
@@ -178,7 +179,7 @@ async def handle_document(payload, context):
 
     filename = file_info.get("filename") or ""
     content_type = (file_info.get("content_type") or "").lower()
-    data: bytes = file_info["data"]
+    data = Path(file_info["path"]).read_bytes()
 
     text_content: str | None = None
 
@@ -189,7 +190,7 @@ async def handle_document(payload, context):
         # Attempt to extract text from PDF
         try:
             from io import BytesIO
-            from PyPDF2 import PdfReader  # type: ignore[import-not-found]
+            from pypdf import PdfReader  # type: ignore[import-not-found]
 
             reader = PdfReader(BytesIO(data))
             pages_text = []
@@ -202,7 +203,7 @@ async def handle_document(payload, context):
                     pages_text.append(t)
             text_content = "\n\n".join(pages_text).strip()
         except ModuleNotFoundError:
-            return {"error": "PDF support requires PyPDF2. Install with: uv add PyPDF2"}
+            return {"error": "PDF support requires pypdf. Install with: uv add pypdf"}
         except Exception as exc:
             return {"error": f"Failed to extract text from PDF: {exc}"}
     else:

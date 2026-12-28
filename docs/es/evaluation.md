@@ -202,6 +202,9 @@ async def invoke(payload: dict, context: RequestContext):
 Una petición bloqueada responde
 `{"output": {"response": "Esa solicitud...", "blocked": true, "reason": "..."}}`.
 
+Si el modelo juez no responde, `check_input`, `check_output` y el middleware bloquean:
+nada pasa sin revisar. Si usas un gateway, se respeta `OPENAI_BASE_URL`.
+
 ### Reglas Colang propias
 
 ```python
@@ -216,21 +219,12 @@ define bot deflect competitor question
 define flow handle competitor questions
   user ask about competitors
   bot deflect competitor question
-  stop
 """
-custom_yaml = """\
-models:
-  - type: main
-    engine: openai
-    model: gpt-4o-mini
-rails:
-  input:
-    flows: [handle competitor questions, self check input]
-  output:
-    flows: [self check output]
-"""
-rails = create_rails(colang_content=custom_colang, yaml_content=custom_yaml)
+rails = create_rails(colang_content=custom_colang)
 ```
+
+Los flujos de diálogo como este actúan en `generate`; `check_input`, `check_output` y el
+middleware solo ejecutan los rails de entrada y salida.
 
 Para proyectos grandes, un directorio (`config.yml`, `safety_rails.co`,
 `topic_rails.co`, `brand_rails.co`) y `create_rails_from_path("./my_guardrails/")`.

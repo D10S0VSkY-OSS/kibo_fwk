@@ -26,7 +26,7 @@ class Settings(BaseSettings):
 
     # MCP server to register at startup. Defaults to the public, no-auth
     # DeepWiki MCP (https://mcp.deepwiki.com/mcp — tools: read_wiki_structure,
-    # read_wiki_contents, ask_question) so the example works out of the box.
+    # read_wiki_contents, ask_wiki_question) so the example works out of the box.
     # Override DEMO_AGENT_MCP_URL / pick the auth the server expects.
     mcp_name: str = "deepwiki"
     mcp_url: str = "https://mcp.deepwiki.com/mcp"
